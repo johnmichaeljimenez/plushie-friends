@@ -1,0 +1,12 @@
+{
+  "id": "plushie-friends",
+  "title": "Plushie Friends",
+  "virtualWidth": 1080,
+  "virtualHeight": 2460,
+  "windowWidth": 1080,
+  "windowHeight": 2460,
+  "pixelArt": false,
+  "maximized": false,
+  "resizable": false,
+  "defaultFontName": "font-default"
+}

@@ -1,0 +1,12 @@
+@_INIT
+    LOADASSETS "assets"
+
+    BGCOLOR 100 100 100
+    DEFVAR HELLO_ID 0 int
+    RENDER 540 1230 HELLO_ID 100 "HELLO"
+    EDIT [[HELLO_ID]] "Text" "Hello, World!"
+    EDIT [[HELLO_ID]] "FontSize" 120
+
+    >LOOP
+        WAITFRAME
+        JUMP LOOP
