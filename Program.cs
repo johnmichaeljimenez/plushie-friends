@@ -2,5 +2,5 @@
 
 public static class Program
 {
-    public static void Main() => BrowserHost.Start();
+    public static void Main() => BrowserHost.Start(PFVM.Create);
 }
