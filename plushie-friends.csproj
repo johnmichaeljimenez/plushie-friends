@@ -9,10 +9,23 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
-  <ItemGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
+    <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
     <ProjectReference Include="..\YesodScript\YesodScript.Runtime.Raylib.Web\YesodScript.Runtime.Raylib.Web.csproj" />
   </ItemGroup>
 
-  <Import Project="..\YesodScript\YesodScript.Runtime.Raylib.Web\YesodScript.Runtime.Raylib.Web.targets" />
+  <ItemGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">
+    <ProjectReference Include="..\YesodScript\YesodScript.Runtime.Raylib\YesodScript.Runtime.Raylib.csproj" />
+    <None Remove="wwwroot\game\webgl\**\*" />
+    <None Include="wwwroot\game\webgl\**\*">
+      <Link>game\plushie-friends\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Import Project="..\YesodScript\YesodScript.Runtime.Raylib.Web\YesodScript.Runtime.Raylib.Web.targets" Condition="'$(RuntimeIdentifier)' == 'browser-wasm'" />
 
 </Project>
