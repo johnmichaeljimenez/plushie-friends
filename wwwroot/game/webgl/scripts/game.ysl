@@ -1,5 +1,7 @@
 @_INIT
+	DEFVAR spd 40 int
 	DEFVAR px 0 int
+	DEFVAR px_ind 0 int
 	DEFVAR rangemin -500 int
 	DEFVAR rangemax 500 int
 	DEFVAR height 400 int
@@ -8,12 +10,17 @@
 
 @GAME:START
 	$BLOB:RESET
+	RENDER [[px]] 0 px_ind 10 "INDICATOR"
+	EDIT [[px_ind]] "SpriteID" "penguin"
+	EDIT [[px_ind]] "World" true
+	EDIT [[px_ind]] "ScaleX" 0.5
+	EDIT [[px_ind]] "ScaleY" 0.5
 	BREAK
 
 @GAME:UPDATE
 	JUMPKEY "Left" MOVELEFT
 	JUMPKEY "A" MOVELEFT
-	
+
 	JUMPKEY "Right" MOVERIGHT
 	JUMPKEY "D" MOVERIGHT
 	
@@ -21,25 +28,26 @@
 	JUMP AFTER
 
 	>MOVELEFT
-		SETVAR px -10 true
+		SUB px spd
 		JUMPGE [[px]] [[rangemin]] AFTER
 		SETVAR px [[rangemin]]
 		JUMP AFTER
 		
 	>MOVERIGHT
-		SETVAR px 10 true
+		ADD px spd
 		JUMPLE [[px]] [[rangemax]] AFTER
 		SETVAR px [[rangemax]]
 		JUMP AFTER
 
 	>AFTER
 		EDIT [[HELLO_ID]] "Text" [[px]]
+		EDIT [[px_ind]] "X" [[px]]
 		$BLOB:UPDATE
 		$BLOB:POSTUPDATE
 		BREAK
 
 	>SPAWN
-		$BLOB:SPAWN 0 0
+		$BLOB:SPAWN [[px]] 0
 		JUMP AFTER
 
 @GAME:END

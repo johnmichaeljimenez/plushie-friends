@@ -1,0 +1,3 @@
+@BLOB:MERGE <r1> <r2>
+	MERGEBLOBS <r1> <r2>
+	BREAK

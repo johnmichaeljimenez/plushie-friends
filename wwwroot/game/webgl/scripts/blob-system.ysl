@@ -1,42 +1,24 @@
+#this is basically a game like suika game
 @_INIT
-	#render id
-	DEFLIST BLOBLISTr int
-	
-	#position
-	DEFLIST BLOBLISTx int
-	DEFLIST BLOBLISTy int
-
-	#angle (keep 0 for now)
-	DEFLIST BLOBLISTa int
-
-	#type (keep 0 for now)
-	DEFLIST BLOBLISTt int
+	DEFVAR BLOB_RADIUS 64 float
 	BREAK
 
 @BLOB:UPDATE
+	UPDATEBLOBSMANAGER [[rangemin]] [[rangemax]] [[height]]
 	BREAK
 
 @BLOB:POSTUPDATE
 	BREAK
 
-@BLOB:SPAWN <x> <y>
+@BLOB:SPAWN <x> <y> <t>
 	DEFVAR _r 0 int
 	RENDER <x> <y> _r 0 "BLOB"
 	EDIT [[_r]] "SpriteID" "penguin"
 	EDIT [[_r]] "World" true
-
-	LISTADD BLOBLISTx <x>
-	LISTADD BLOBLISTy <y>
-	LISTADD BLOBLISTr _r
-	LISTADD BLOBLISTa 0
-	LISTADD BLOBLISTt 0
+	SPAWNBLOB <x> <y> [[BLOB_RADIUS]] <t> [[_r]]
 	BREAK
 
 @BLOB:RESET
-	LISTCLEAR BLOBLISTr
-	LISTCLEAR BLOBLISTx
-	LISTCLEAR BLOBLISTy
-	LISTCLEAR BLOBLISTa
-	LISTCLEAR BLOBLISTt
+	CLEARBLOBS
 	CLEAR "BLOB"
 	BREAK
