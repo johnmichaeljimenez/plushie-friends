@@ -1,0 +1,47 @@
+@_INIT
+	DEFVAR px 0 int
+	DEFVAR rangemin -500 int
+	DEFVAR rangemax 500 int
+	DEFVAR height 400 int
+	CAM 0 [[height]] 1
+	BREAK
+
+@GAME:START
+	$BLOB:RESET
+	BREAK
+
+@GAME:UPDATE
+	JUMPKEY "Left" MOVELEFT
+	JUMPKEY "A" MOVELEFT
+	
+	JUMPKEY "Right" MOVERIGHT
+	JUMPKEY "D" MOVERIGHT
+	
+	JUMPKEYPRESS "Space" SPAWN
+	JUMP AFTER
+
+	>MOVELEFT
+		SETVAR px -10 true
+		JUMPGE [[px]] [[rangemin]] AFTER
+		SETVAR px [[rangemin]]
+		JUMP AFTER
+		
+	>MOVERIGHT
+		SETVAR px 10 true
+		JUMPLE [[px]] [[rangemax]] AFTER
+		SETVAR px [[rangemax]]
+		JUMP AFTER
+
+	>AFTER
+		EDIT [[HELLO_ID]] "Text" [[px]]
+		$BLOB:UPDATE
+		$BLOB:POSTUPDATE
+		BREAK
+
+	>SPAWN
+		$BLOB:SPAWN 0 0
+		JUMP AFTER
+
+@GAME:END
+	$BLOB:RESET
+	BREAK

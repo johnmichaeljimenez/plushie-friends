@@ -7,6 +7,11 @@
     EDIT [[HELLO_ID]] "Text" "Hello, World!"
     EDIT [[HELLO_ID]] "FontSize" 120
 
+    $GAME:START
+
     >LOOP
+        $GAME:UPDATE
         WAITFRAME
         JUMP LOOP
+
+    $GAME:END
