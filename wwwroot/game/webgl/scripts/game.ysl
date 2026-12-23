@@ -4,19 +4,41 @@
 	DEFVAR spd 3.333333 float
 	DEFVAR px 0 float
 	DEFVAR px_ind 0 int
+	DEFVAR next_label 0 int
+	DEFVAR next_blob 0 int
+	DEFVAR next0 0 int
+	DEFVAR next1 0 int
+	DEFVAR next2 0 int
 	DEFVAR rangemin -200 int
 	DEFVAR rangemax 200 int
 	DEFVAR height 500 int
-	CAM 0 480 2.5
+	CAM 0 300 2.5
 	BREAK
 
 @GAME:START
 	$BLOB:RESET
+	SETVAR px 0
+
+	RANDVAR next0 0 4
+	RANDVAR next1 0 4
+	RANDVAR next2 0 4
+
 	RENDER 0 -12 px_ind 10 "INDICATOR"
-	EDIT [[px_ind]] "SpriteID" "penguin"
 	EDIT [[px_ind]] "World" true
-	EDIT [[px_ind]] "ScaleX" 0.5
-	EDIT [[px_ind]] "ScaleY" 0.5
+
+	RENDER 880 90 next_label 10 "NEXT"
+	EDIT [[next_label]] "SpriteID" "UI/next"
+	RENDER 880 150 next_blob 10 "NEXT"
+	EDIT [[next_blob]] "ScaleX" 0.5
+	EDIT [[next_blob]] "ScaleY" 0.5
+
+	DEFVAR _score 0 int
+	DEFVAR _size 0 float
+	DEFVAR _sprite * string
+	$BLOBDATA:GET [[next0]] _score _size _sprite
+	$BLOBDATA:APPLY [[px_ind]] [[_size]] [[_sprite]]
+	$BLOBDATA:GET [[next1]] _score _size _sprite
+	EDIT [[next_blob]] "SpriteID" [[_sprite]]
 	BREAK
 
 @GAME:UPDATE
@@ -49,7 +71,19 @@
 		BREAK
 
 	>SPAWN
-		$BLOB:SPAWN [[px]] 0 0
+		$BLOB:SPAWN [[px]] 0 [[next0]]
+
+		SETVAR next0 [[next1]]
+		SETVAR next1 [[next2]]
+		RANDVAR next2 0 4
+
+		DEFVAR _score 0 int
+		DEFVAR _size 0 float
+		DEFVAR _sprite * string
+		$BLOBDATA:GET [[next0]] _score _size _sprite
+		$BLOBDATA:APPLY [[px_ind]] [[_size]] [[_sprite]]
+		$BLOBDATA:GET [[next1]] _score _size _sprite
+		EDIT [[next_blob]] "SpriteID" [[_sprite]]
 		JUMP AFTER
 
 @GAME:END

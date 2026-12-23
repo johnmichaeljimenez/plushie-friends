@@ -18,7 +18,7 @@
 	$BLOBDATA:GET <t> _score _newRadius _newSprite
 
 	DEFVAR _r 0 int
-	RENDER 0 0 _r 0 "BLOB"
+	RENDER 0 0 _r -<t> "BLOB"
 	EDIT [[_r]] "X" <x>
 	EDIT [[_r]] "Y" <y>
 	EDIT [[_r]] "World" true
