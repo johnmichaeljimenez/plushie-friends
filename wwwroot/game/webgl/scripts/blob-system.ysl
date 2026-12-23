@@ -11,11 +11,21 @@
 	BREAK
 
 @BLOB:SPAWN <x> <y> <t>
+	DEFVAR _score 0 int
+	DEFVAR _newRadius 0 float
+	DEFVAR _newSprite * string
+
+	$BLOBDATA:GET <t> _score _newRadius _newSprite
+
 	DEFVAR _r 0 int
 	RENDER <x> <y> _r 0 "BLOB"
-	EDIT [[_r]] "SpriteID" "penguin"
+	EDIT [[_r]] "ScaleX" [[_newRadius]]
+	EDIT [[_r]] "ScaleY" [[_newRadius]]
+	EDIT [[_r]] "SpriteID" [[_newSprite]]
 	EDIT [[_r]] "World" true
-	SPAWNBLOB <x> <y> [[BLOB_RADIUS]] <t> [[_r]]
+
+	MUL _newRadius [[BLOB_RADIUS]]
+	SPAWNBLOB <x> <y> [[_newRadius]] <t> [[_r]]
 	BREAK
 
 @BLOB:RESET
