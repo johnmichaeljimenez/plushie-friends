@@ -1,22 +1,22 @@
 @BLOB:MERGE <r1> <r2> <index>
-	#final blob stage already, so no merge
-	JUMPGE <index> BLOBDATAcount AFTER
-
 	DEFVAR _i <index> int
-	DEFVAR _score 0 int
-	DEFVAR _newRadius 0 float
-	DEFVAR _newSprite * string
 	ADD _i 1
 
-	$BLOBDATA:GET [[_i]] _score _newRadius _newSprite
+	#final blob stage already, so no merge
+	JUMPGE [[_i]] BLOBDATAcount AFTER
+
+	DEFVAR _score 0 int
+	DEFVAR _newScale 0 float
+	DEFVAR _newSprite * string
+	DEFVAR _newRadius 0 float
+
+	$BLOBDATA:GET [[_i]] _score _newScale _newSprite
 
 	ADD score _score
-	MERGEBLOBS <r1> <r2> [[_newRadius]] [[_newSprite]]
-
-	DEFVAR _r <r1> int
-	EDIT [[_r]] "ScaleX" [[_newRadius]]
-	EDIT [[_r]] "ScaleY" [[_newRadius]]
-	EDIT [[_r]] "SpriteID" [[_newSprite]]
+	$BLOBDATA:APPLY <r1> [[_newScale]] [[_newSprite]]
+	SETVAR _newRadius [[_newScale]]
+	MUL _newRadius [[BLOB_RADIUS]]
+	MERGEBLOBS <r1> <r2> [[_newRadius]]
 
 	WAIT 0.2
 	PRINT "MERGED"

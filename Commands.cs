@@ -67,11 +67,12 @@ public class MergeBlobs : PFCommand
 {
     [CommandParameter] private int r1;
     [CommandParameter] private int r2;
+    [CommandParameter] private float radius = 0f;
 
     public override void OnEnter()
     {
         base.OnEnter();
-        PFVM.BlobsManager.MergeByRenderData(r1, r2);
+        PFVM.BlobsManager.MergeByRenderData(r1, r2, radius);
     }
 }
 

@@ -17,3 +17,9 @@
 	LISTGET BLOBDATAsize <index> <outvarSize>
 	LISTGET BLOBDATAsprite <index> <outvarSprite>
 	BREAK
+
+@BLOBDATA:APPLY <renderID> <size> <spriteID>
+	EDIT <renderID> "ScaleX" <size>
+	EDIT <renderID> "ScaleY" <size>
+	EDIT <renderID> "SpriteID" <spriteID>
+	BREAK

@@ -178,7 +178,7 @@ public class BlobsManager
         blob.Velocity = vel;
     }
 
-    public bool MergeByRenderData(int r1, int r2)
+    public bool MergeByRenderData(int r1, int r2, float newRadius = 0f)
     {
         if (r1 == r2)
             return false;
@@ -195,8 +195,10 @@ public class BlobsManager
         a.Velocity = (a.Velocity + b.Velocity) * 0.5f;
         a.Angle = (a.Angle + b.Angle) * 0.5f;
         a.AngularVelocity = (a.AngularVelocity + b.AngularVelocity) * 0.5f;
-        
+
         a.Type += 1;
+        if (newRadius > 0f)
+            a.Radius = newRadius;
         a.RenderData.X = a.Position.X;
         a.RenderData.Y = a.Position.Y;
 
