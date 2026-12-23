@@ -31,13 +31,6 @@
 	SHOW true "HELLO"
 	SETVAR game_over false
 
-	DEFVAR _bg 0 int
-	RENDER 0 200 _bg -1000 "INGAME"
-	EDIT [[_bg]] "SpriteID" "UI/bounds"
-	EDIT [[_bg]] "World" true
-	EDIT [[_bg]] "ScaleX" 0.4
-	EDIT [[_bg]] "ScaleY" 0.4
-
 	$STATS:RESET
 	$BLOB:RESET
 	SETVAR px 0
@@ -141,7 +134,6 @@
 		JUMPLE [[px]] [[pxmax]] PX_MAX_OK
 		SETVAR px [[pxmax]]
 		>PX_MAX_OK
-		EDIT [[HELLO_ID]] "Text" [[px]]
 		EDIT [[px_ind]] "X" [[px]]
 
 		JUMPLE [[cooldown]] 0 POINTER_OPAQUE

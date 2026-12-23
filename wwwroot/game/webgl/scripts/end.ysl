@@ -64,6 +64,7 @@
 	EDIT [[_hint]] "Tint.R" 20
 	EDIT [[_hint]] "Tint.G" 40
 	EDIT [[_hint]] "Tint.B" 80
+	WAIT 1
 	BREAK
 
 @END:UPDATE

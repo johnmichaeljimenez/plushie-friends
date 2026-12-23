@@ -2,10 +2,6 @@
     LOADASSETS "assets"
 
     BGCOLOR 0 77 153
-    DEFVAR HELLO_ID 0 int
-    RENDER 540 1230 HELLO_ID 100 "HELLO"
-    EDIT [[HELLO_ID]] "Text" "Hello, World!"
-    EDIT [[HELLO_ID]] "FontSize" 120
 
     SETVAR BLOBDATAcount 0
     $BLOBDATA:ADD 1 0.1 "frog"
@@ -19,6 +15,13 @@
     $BLOBDATA:ADD 45 0.85 "hippo"
     $BLOBDATA:ADD 55 0.9 "walrus"
     $BLOBDATA:ADD 66 1 "whale"
+
+    DEFVAR _bg 0 int
+    RENDER 0 200 _bg -1000 "BG"
+    EDIT [[_bg]] "SpriteID" "background"
+    EDIT [[_bg]] "World" true
+    EDIT [[_bg]] "ScaleX" 0.4
+    EDIT [[_bg]] "ScaleY" 0.4
 
     $SPLASH:SHOW
     >SPLASH_LOOP

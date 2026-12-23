@@ -1,5 +1,8 @@
 @_INIT
 	DEFVAR splash_continue false bool
+	DEFVAR ridTitle 0 int
+	DEFVAR ridAuthor 0 int
+	DEFVAR ridStart 0 int
 	BREAK
 
 @SPLASH:SHOW
@@ -7,23 +10,24 @@
 	SHOW false "HELLO"
 	SETVAR splash_continue false
 
-	#stub visuals (replace with real splash UI later)
-	DEFVAR _title 0 int
-	DEFVAR _hint 0 int
+	RENDER 540 1320 ridTitle 1000 "SPLASH"
+	EDIT [[ridTitle]] "SpriteID" "UI/logo"
+	EDIT [[ridTitle]] "ScaleX" 1.6
+	EDIT [[ridTitle]] "ScaleY" 1.6
 
-	RENDER 540 1000 _title 1000 "SPLASH"
-	EDIT [[_title]] "Text" "Plushie Friends"
-	EDIT [[_title]] "FontSize" 120
-	EDIT [[_title]] "Tint.R" 255
-	EDIT [[_title]] "Tint.G" 255
-	EDIT [[_title]] "Tint.B" 255
+	RENDER 4 2456 ridAuthor 1000 "SPLASH"
+	EDIT [[ridAuthor]] "SpriteID" "UI/author"
+	EDIT [[ridAuthor]] "OriginX" 0
+	EDIT [[ridAuthor]] "OriginY" 1
+	EDIT [[ridAuthor]] "ScaleX" 1.6
+	EDIT [[ridAuthor]] "ScaleY" 1.6
 
-	RENDER 540 1200 _hint 1000 "SPLASH"
-	EDIT [[_hint]] "Text" "Click / Tap to start"
-	EDIT [[_hint]] "FontSize" 52
-	EDIT [[_hint]] "Tint.R" 255
-	EDIT [[_hint]] "Tint.G" 255
-	EDIT [[_hint]] "Tint.B" 255
+	RENDER 540 1700 ridStart 1000 "SPLASH"
+	EDIT [[ridStart]] "SpriteID" "UI/start"
+	EDIT [[ridStart]] "ScaleX" 1.4
+	EDIT [[ridStart]] "ScaleY" 1.4
+
+	WAIT 1
 	BREAK
 
 @SPLASH:UPDATE
@@ -33,6 +37,13 @@
 	BREAK
 
 	>SPLASH_CONTINUE
+		TWEEN [[ridTitle]] "Opacity" 1 0 false 0.2 "QUAD"
+		TWEEN [[ridTitle]] "ScaleX" 0 0.5 true 0.2 "QUAD"
+		TWEEN [[ridTitle]] "ScaleY" 0 0.5 true 0.2 "QUAD"
+		TWEEN [[ridAuthor]] "Y" 0 100 true 0.2 "QUAD"
+		TWEEN [[ridStart]] "Opacity" 1 0 false 0.2 "QUAD"
+		TWEEN [[ridStart]] "Y" 0 100 true 0.2 "QUAD"
+		WAIT 0.5
 		SETVAR splash_continue true
 		BREAK
 
