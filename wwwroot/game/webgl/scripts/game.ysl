@@ -10,13 +10,26 @@
 	DEFVAR rangemin -200 int
 	DEFVAR rangemax 200 int
 	DEFVAR height 500 int
+	DEFVAR pxmin -200 float
+	DEFVAR pxmax 200 float
+
+	DEFVAR cooldown 0 float
+
 	CAM 0 200 2.5
 	BREAK
 
 @GAME:START
+	DEFVAR bg 0 int
+	RENDER 0 200 bg -1000 "INGAME"
+	EDIT [[bg]] "SpriteID" "UI/bounds"
+	EDIT [[bg]] "World" true
+	EDIT [[bg]] "ScaleX" 0.4
+	EDIT [[bg]] "ScaleY" 0.4
+
 	$STATS:RESET
 	$BLOB:RESET
 	SETVAR px 0
+	SETVAR cooldown 1
 
 	RANDVAR next0 0 4
 	RANDVAR next1 0 4
@@ -33,43 +46,76 @@
 
 	DEFVAR _score 0 int
 	DEFVAR _size 0 float
+	DEFVAR _radius 0 float
 	DEFVAR _sprite * string
 	$BLOBDATA:GET [[next0]] _score _size _sprite
 	$BLOBDATA:APPLY [[px_ind]] [[_size]] [[_sprite]]
+	SETVAR _radius [[_size]]
+	MUL _radius [[BLOB_RADIUS]]
+	SETVAR pxmin [[rangemin]]
+	ADD pxmin [[_radius]]
+	SETVAR pxmax [[rangemax]]
+	SUB pxmax [[_radius]]
+	EDIT [[px_ind]] "Opacity" 0.4
 	$BLOBDATA:GET [[next1]] _score _size _sprite
 	EDIT [[next_blob]] "SpriteID" [[_sprite]]
 	BREAK
 
 @GAME:UPDATE
-	JUMPKEY "Left" MOVELEFT
-	JUMPKEY "A" MOVELEFT
-
-	JUMPKEY "Right" MOVERIGHT
-	JUMPKEY "D" MOVERIGHT
+	JUMPLE [[cooldown]] 0 COOLDOWN_DONE
+	SUB cooldown 0.0166667
+	JUMPGT [[cooldown]] 0 COOLDOWN_DONE
+	SETVAR cooldown 0
 	
-	JUMPKEYPRESS "Space" SPAWN
-	JUMP AFTER
+	>COOLDOWN_DONE
+		JUMPKEY "Left" MOVELEFT
+		JUMPKEY "A" MOVELEFT
+
+		JUMPKEY "Right" MOVERIGHT
+		JUMPKEY "D" MOVERIGHT
+		
+		JUMPKEYPRESS "Space" SPAWN
+		JUMP AFTER
 
 	>MOVELEFT
 		SUB px spd
-		JUMPGE [[px]] -185 AFTER
-		SETVAR px -185
+		JUMPGE [[px]] [[pxmin]] AFTER
+		SETVAR px [[pxmin]]
 		JUMP AFTER
 		
 	>MOVERIGHT
 		ADD px spd
-		JUMPLE [[px]] 185 AFTER
-		SETVAR px 185
+		JUMPLE [[px]] [[pxmax]] AFTER
+		SETVAR px [[pxmax]]
 		JUMP AFTER
 
 	>AFTER
+		#also re-clamps after the upcoming blob (and therefore its radius) changes
+		JUMPGE [[px]] [[pxmin]] PX_MIN_OK
+		SETVAR px [[pxmin]]
+		>PX_MIN_OK
+		JUMPLE [[px]] [[pxmax]] PX_MAX_OK
+		SETVAR px [[pxmax]]
+		>PX_MAX_OK
 		EDIT [[HELLO_ID]] "Text" [[px]]
 		EDIT [[px_ind]] "X" [[px]]
-		$BLOB:UPDATE
-		$BLOB:POSTUPDATE
+		
+		JUMPLE [[cooldown]] 0 POINTER_OPAQUE
+		EDIT [[px_ind]] "Opacity" 0.4
+
+		JUMP POINTER_OPACITY_DONE
+
+		>POINTER_OPAQUE
+			EDIT [[px_ind]] "Opacity" 1
+
+		>POINTER_OPACITY_DONE
+			$BLOB:UPDATE
+			$BLOB:POSTUPDATE
 		BREAK
 
 	>SPAWN
+		JUMPGT [[cooldown]] 0 AFTER
+		SETVAR cooldown 1
 		$STATS:RESETCOMBO
 		$BLOB:SPAWN [[px]] 0 [[next0]]
 
@@ -79,9 +125,16 @@
 
 		DEFVAR _score 0 int
 		DEFVAR _size 0 float
+		DEFVAR _radius 0 float
 		DEFVAR _sprite * string
 		$BLOBDATA:GET [[next0]] _score _size _sprite
 		$BLOBDATA:APPLY [[px_ind]] [[_size]] [[_sprite]]
+		SETVAR _radius [[_size]]
+		MUL _radius [[BLOB_RADIUS]]
+		SETVAR pxmin [[rangemin]]
+		ADD pxmin [[_radius]]
+		SETVAR pxmax [[rangemax]]
+		SUB pxmax [[_radius]]
 		$BLOBDATA:GET [[next1]] _score _size _sprite
 		EDIT [[next_blob]] "SpriteID" [[_sprite]]
 		JUMP AFTER
