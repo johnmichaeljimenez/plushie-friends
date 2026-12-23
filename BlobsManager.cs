@@ -239,6 +239,17 @@ public class BlobsManager
         body.Awake = true;
     }
 
+    public bool HasBlobAbove(float y)
+    {
+        foreach (var blob in Blobs)
+        {
+            if (blob.Position.Y < y)
+                return true;
+        }
+
+        return false;
+    }
+
     public Blob SpawnBlob(Vector2 position, float radius, int type, int renderDataID)
     {
         var renderData = Renderer.Instance.GetRenderData(renderDataID);

@@ -14,6 +14,7 @@
 	DEFVAR pxmax 200 float
 
 	DEFVAR cooldown 0 float
+	DEFVAR game_over false bool
 
 	DEFVAR camzoom 2.5 float
 	DEFVAR touch_active false bool
@@ -26,12 +27,16 @@
 	BREAK
 
 @GAME:START
-	DEFVAR bg 0 int
-	RENDER 0 200 bg -1000 "INGAME"
-	EDIT [[bg]] "SpriteID" "UI/bounds"
-	EDIT [[bg]] "World" true
-	EDIT [[bg]] "ScaleX" 0.4
-	EDIT [[bg]] "ScaleY" 0.4
+	CLEAR "INGAME"
+	SHOW true "HELLO"
+	SETVAR game_over false
+
+	DEFVAR _bg 0 int
+	RENDER 0 200 _bg -1000 "INGAME"
+	EDIT [[_bg]] "SpriteID" "UI/bounds"
+	EDIT [[_bg]] "World" true
+	EDIT [[_bg]] "ScaleX" 0.4
+	EDIT [[_bg]] "ScaleY" 0.4
 
 	$STATS:RESET
 	$BLOB:RESET
@@ -150,6 +155,7 @@
 		>POINTER_OPACITY_DONE
 			$BLOB:UPDATE
 			$BLOB:POSTUPDATE
+			BLOBOVERFLOW -5 game_over
 		BREAK
 
 	>SPAWN
@@ -180,6 +186,4 @@
 
 @GAME:END
 	$STATS:SAVE
-	$STATS:RESET
-	$BLOB:RESET
 	BREAK

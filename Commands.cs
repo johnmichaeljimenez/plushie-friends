@@ -84,3 +84,18 @@ public class ClearBlobs : PFCommand
         PFVM.BlobsManager.Reset();
     }
 }
+
+public class BlobOverflow : PFCommand
+{
+    [CommandParameter] private float y = -5f;
+    [CommandParameter] private string outVar = "";
+
+    public override void OnEnter()
+    {
+        base.OnEnter();
+        var variable = VM.GetVar(outVar, Instruction)
+            ?? throw new InvalidOperationException($"Var '{outVar}' not found.");
+
+        variable.Value = PFVM.BlobsManager.HasBlobAbove(y);
+    }
+}

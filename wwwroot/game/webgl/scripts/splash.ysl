@@ -1,0 +1,41 @@
+@_INIT
+	DEFVAR splash_continue false bool
+	BREAK
+
+@SPLASH:SHOW
+	CLEAR "SPLASH"
+	SHOW false "HELLO"
+	SETVAR splash_continue false
+
+	#stub visuals (replace with real splash UI later)
+	DEFVAR _title 0 int
+	DEFVAR _hint 0 int
+
+	RENDER 540 1000 _title 1000 "SPLASH"
+	EDIT [[_title]] "Text" "Plushie Friends"
+	EDIT [[_title]] "FontSize" 120
+	EDIT [[_title]] "Tint.R" 255
+	EDIT [[_title]] "Tint.G" 255
+	EDIT [[_title]] "Tint.B" 255
+
+	RENDER 540 1200 _hint 1000 "SPLASH"
+	EDIT [[_hint]] "Text" "Click / Tap to start"
+	EDIT [[_hint]] "FontSize" 52
+	EDIT [[_hint]] "Tint.R" 255
+	EDIT [[_hint]] "Tint.G" 255
+	EDIT [[_hint]] "Tint.B" 255
+	BREAK
+
+@SPLASH:UPDATE
+	JUMPMOUSECLICK SPLASH_CONTINUE
+	JUMPKEYPRESS "Space" SPLASH_CONTINUE
+	JUMPKEYPRESS "Enter" SPLASH_CONTINUE
+	BREAK
+
+	>SPLASH_CONTINUE
+		SETVAR splash_continue true
+		BREAK
+
+@SPLASH:HIDE
+	CLEAR "SPLASH"
+	BREAK
