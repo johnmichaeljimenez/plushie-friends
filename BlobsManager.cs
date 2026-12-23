@@ -1,72 +1,68 @@
 using System.Numerics;
 using YesodScript.Runtime;
+using AetherVector2 = nkast.Aether.Physics2D.Common.Vector2;
+using AetherWorld = nkast.Aether.Physics2D.Dynamics.World;
+using AetherBody = nkast.Aether.Physics2D.Dynamics.Body;
+using AetherFixture = nkast.Aether.Physics2D.Dynamics.Fixture;
+using AetherBodyType = nkast.Aether.Physics2D.Dynamics.BodyType;
 
 public class BlobsManager
 {
+    private const float PixelsPerMeter = 100f;
     private const float DeltaTime = 1f / 60f;
-    private const float Gravity = 1000f;
-    private const float NormalImpulseFactor = 0.55f; // (1 + restitution) / 2 for equal masses
-    private const float WallRestitution = 0.2f;
-    private const float RestVelocity = 60f;
-    private const float Friction = 0.1f;
-    private const float AngularDamping = 0.98f;
-    private const float GroundFriction = 0.9f;
-    private const float MergeSlop = 1f;
+    private const float GravityPixelsPerSecondSquared = 1000f;
+    private const float BlobDensity = 1f;
+    private const float BlobFriction = 5f;
+    private const float BlobRestitution = 0.1f;
+    private const float WallFriction = 5f;
+    private const float WallRestitution = 0.15f;
 
     public readonly List<Blob> Blobs = new();
     private readonly List<Blob> _toRemove = new();
+    private readonly Dictionary<AetherBody, Blob> _bodyToBlob = new();
+
+    private readonly AetherWorld _world;
+    private AetherBody? _boundsBody;
+    private float _rangeMin;
+    private float _rangeMax;
+    private float _height;
+    private bool _hasBounds;
+
+    public BlobsManager()
+    {
+        _world = new AetherWorld(new AetherVector2(0f, GravityPixelsPerSecondSquared / PixelsPerMeter));
+    }
 
     public void Reset()
     {
+        foreach (var blob in Blobs)
+        {
+            if (blob.PhysicsBody != null)
+            {
+                _world.Remove(blob.PhysicsBody);
+                blob.PhysicsBody = null;
+                blob.PhysicsFixture = null;
+            }
+        }
+
         Blobs.Clear();
         _toRemove.Clear();
+        _bodyToBlob.Clear();
     }
 
     public (int R1, int R2, int Type)? Update(float rangeMin, float rangeMax, float height)
     {
         ApplyPendingRemovals();
+        EnsureBounds(rangeMin, rangeMax, height);
         if (Blobs.Count == 0)
             return null;
 
-        foreach (var blob in Blobs)
-        {
-            blob.Velocity.Y += Gravity * DeltaTime;
-            blob.AngularVelocity *= AngularDamping;
-            blob.Position += blob.Velocity * DeltaTime;
-            blob.Angle += blob.AngularVelocity * DeltaTime;
-        }
-
-        // Circle-circle collisions (equal mass)
-        for (var i = 0; i < Blobs.Count; i++)
-        {
-            var a = Blobs[i];
-            for (var j = i + 1; j < Blobs.Count; j++)
-                ResolveCollision(a, Blobs[j]);
-        }
+        _world.Step(DeltaTime);
 
         foreach (var blob in Blobs)
-        {
-            Contain(blob, rangeMin, rangeMax, height);
-            blob.RenderData.X = blob.Position.X;
-            blob.RenderData.Y = blob.Position.Y;
-        }
+            SyncBlob(blob);
 
-        for (var i = 0; i < Blobs.Count; i++)
-        {
-            var a = Blobs[i];
-            for (var j = i + 1; j < Blobs.Count; j++)
-            {
-                var b = Blobs[j];
-                if (a.Type != b.Type)
-                    continue;
-
-                var rsum = a.Radius + b.Radius + MergeSlop;
-                if ((b.Position - a.Position).LengthSquared() <= rsum * rsum)
-                    return (a.RenderData.ID, b.RenderData.ID, a.Type);
-            }
-        }
-
-        return null;
+        return FindMergePair();
     }
 
     private void ApplyPendingRemovals()
@@ -75,107 +71,102 @@ public class BlobsManager
             return;
 
         foreach (var blob in _toRemove)
+        {
+            if (blob.PhysicsBody != null)
+            {
+                _world.Remove(blob.PhysicsBody);
+                _bodyToBlob.Remove(blob.PhysicsBody);
+                blob.PhysicsBody = null;
+                blob.PhysicsFixture = null;
+            }
+
             Blobs.Remove(blob);
+        }
 
         _toRemove.Clear();
     }
 
-    private static void ResolveCollision(Blob a, Blob b)
+    private void EnsureBounds(float rangeMin, float rangeMax, float height)
     {
-        var delta = b.Position - a.Position;
-        var rsum = a.Radius + b.Radius;
-        var d2 = delta.LengthSquared();
-        if (d2 >= rsum * rsum)
+        if (_hasBounds &&
+            _boundsBody != null &&
+            MathF.Abs(_rangeMin - rangeMin) < 0.001f &&
+            MathF.Abs(_rangeMax - rangeMax) < 0.001f &&
+            MathF.Abs(_height - height) < 0.001f)
+        {
             return;
-
-        var dist = MathF.Sqrt(d2);
-        Vector2 normal;
-        if (dist > 0.001f)
-        {
-            normal = delta / dist;
-        }
-        else
-        {
-            normal = new Vector2(0f, 1f);
-            dist = 1f;
         }
 
-        // Separate overlap
-        var overlap = rsum - dist;
-        var correction = normal * (overlap * 0.5f);
-        a.Position -= correction;
-        b.Position += correction;
+        if (_boundsBody != null)
+            _world.Remove(_boundsBody);
 
-        // Normal impulse
-        var rv = b.Velocity - a.Velocity;
-        var vn = Vector2.Dot(rv, normal);
-        if (vn < 0f)
-        {
-            var impulse = -vn * NormalImpulseFactor;
-            var impulseVec = normal * impulse;
-            a.Velocity -= impulseVec;
-            b.Velocity += impulseVec;
-        }
+        _rangeMin = rangeMin;
+        _rangeMax = rangeMax;
+        _height = height;
 
-        // Tangential friction and angular response
-        var tangent = new Vector2(-normal.Y, normal.X);
-        var vt = Vector2.Dot(rv, tangent) - (a.AngularVelocity * a.Radius + b.AngularVelocity * b.Radius);
-        var frictionImpulse = vt * Friction;
-        var frictionVec = tangent * frictionImpulse;
-        a.Velocity += frictionVec;
-        b.Velocity -= frictionVec;
+        var minX = rangeMin / PixelsPerMeter;
+        var maxX = rangeMax / PixelsPerMeter;
+        var top = 0f;
+        var bottom = height / PixelsPerMeter;
 
-        if (a.Radius > 0f)
-            a.AngularVelocity += 2f * frictionImpulse / a.Radius;
-        if (b.Radius > 0f)
-            b.AngularVelocity += 2f * frictionImpulse / b.Radius;
+        _boundsBody = _world.CreateBody(AetherVector2.Zero, 0f, AetherBodyType.Static);
+        AddWall(new AetherVector2(minX, top), new AetherVector2(maxX, top));
+        AddWall(new AetherVector2(minX, bottom), new AetherVector2(maxX, bottom));
+        AddWall(new AetherVector2(minX, top), new AetherVector2(minX, bottom));
+        AddWall(new AetherVector2(maxX, top), new AetherVector2(maxX, bottom));
+        _hasBounds = true;
     }
 
-    private static void Contain(Blob blob, float rangeMin, float rangeMax, float height)
+    private void AddWall(AetherVector2 start, AetherVector2 end)
     {
-        var radius = blob.Radius;
-        var pos = blob.Position;
-        var vel = blob.Velocity;
+        var fixture = _boundsBody!.CreateEdge(start, end);
+        fixture.Friction = WallFriction;
+        fixture.Restitution = WallRestitution;
+    }
 
-        if (pos.X - radius < rangeMin)
+    private void SyncBlob(Blob blob)
+    {
+        var body = blob.PhysicsBody;
+        if (body == null)
+            return;
+
+        blob.Position = ToPixels(body.Position);
+        blob.Velocity = ToPixels(body.LinearVelocity);
+        blob.Angle = body.Rotation;
+        blob.AngularVelocity = body.AngularVelocity;
+        blob.RenderData.X = blob.Position.X;
+        blob.RenderData.Y = blob.Position.Y;
+    }
+
+    private (int R1, int R2, int Type)? FindMergePair()
+    {
+        var head = _world.ContactList;
+        if (head == null)
+            return null;
+
+        for (var contact = head.Next; contact != null && !ReferenceEquals(contact, head); contact = contact.Next)
         {
-            pos.X = rangeMin + radius;
-            if (vel.X < 0f)
+            if (!contact.Enabled || !contact.IsTouching)
+                continue;
+
+            var fixtureA = contact.FixtureA;
+            var fixtureB = contact.FixtureB;
+            if (fixtureA == null || fixtureB == null)
+                continue;
+
+            if (!_bodyToBlob.TryGetValue(fixtureA.Body, out var a) ||
+                !_bodyToBlob.TryGetValue(fixtureB.Body, out var b))
             {
-                var speed = -vel.X;
-                vel.X = speed >= RestVelocity ? speed * WallRestitution : 0f;
+                continue;
             }
+
+            if (a.Type != b.Type)
+                continue;
+
+            return (a.RenderData.ID, b.RenderData.ID, a.Type);
         }
 
-        if (pos.X + radius > rangeMax)
-        {
-            pos.X = rangeMax - radius;
-            if (vel.X > 0f)
-                vel.X = vel.X >= RestVelocity ? -vel.X * WallRestitution : 0f;
-        }
-
-        if (pos.Y - radius < 0f)
-        {
-            pos.Y = radius;
-            if (vel.Y < 0f)
-            {
-                var speed = -vel.Y;
-                vel.Y = speed >= RestVelocity ? speed * WallRestitution : 0f;
-            }
-        }
-
-        if (pos.Y + radius > height)
-        {
-            pos.Y = height - radius;
-            if (vel.Y > 0f)
-                vel.Y = vel.Y >= RestVelocity ? -vel.Y * WallRestitution : 0f;
-
-            vel.X *= GroundFriction;
-            blob.AngularVelocity = radius > 0f ? vel.X / radius : 0f;
-        }
-
-        blob.Position = pos;
-        blob.Velocity = vel;
+        return null;
     }
 
     public bool MergeByRenderData(int r1, int r2, float newRadius = 0f)
@@ -190,17 +181,36 @@ public class BlobsManager
 
         var a = Blobs[aIndex];
         var b = Blobs[bIndex];
+        var bodyA = a.PhysicsBody;
+        var bodyB = b.PhysicsBody;
+        if (bodyA == null || bodyB == null)
+            return false;
 
-        a.Position = (a.Position + b.Position) * 0.5f;
-        a.Velocity = (a.Velocity + b.Velocity) * 0.5f;
-        a.Angle = (a.Angle + b.Angle) * 0.5f;
-        a.AngularVelocity = (a.AngularVelocity + b.AngularVelocity) * 0.5f;
+        var newPosition = (a.Position + b.Position) * 0.5f;
+        var newVelocity = (a.Velocity + b.Velocity) * 0.5f;
+        var newAngle = (a.Angle + b.Angle) * 0.5f;
+        var newAngularVelocity = (a.AngularVelocity + b.AngularVelocity) * 0.5f;
+
+        _world.Remove(bodyB);
+        _bodyToBlob.Remove(bodyB);
+        b.PhysicsBody = null;
+        b.PhysicsFixture = null;
 
         a.Type += 1;
         if (newRadius > 0f)
-            a.Radius = newRadius;
-        a.RenderData.X = a.Position.X;
-        a.RenderData.Y = a.Position.Y;
+            ReplaceRadius(a, newRadius);
+
+        bodyA.SetTransform(ToMeters(newPosition), newAngle);
+        bodyA.LinearVelocity = ToMeters(newVelocity);
+        bodyA.AngularVelocity = newAngularVelocity;
+        bodyA.Awake = true;
+
+        a.Position = newPosition;
+        a.Velocity = newVelocity;
+        a.Angle = newAngle;
+        a.AngularVelocity = newAngularVelocity;
+        a.RenderData.X = newPosition.X;
+        a.RenderData.Y = newPosition.Y;
 
         Renderer.Instance.RemoveRenderData(r2);
         Blobs.RemoveAt(bIndex);
@@ -208,9 +218,42 @@ public class BlobsManager
         return true;
     }
 
+    private static void ReplaceRadius(Blob blob, float newRadius)
+    {
+        var body = blob.PhysicsBody!;
+        var oldFixture = blob.PhysicsFixture;
+        if (oldFixture != null)
+            body.Remove(oldFixture);
+
+        var fixture = body.CreateCircle(newRadius / PixelsPerMeter, BlobDensity);
+        fixture.Friction = BlobFriction;
+        fixture.Restitution = BlobRestitution;
+
+        blob.PhysicsFixture = fixture;
+        blob.Radius = newRadius;
+        body.ResetMassData();
+        body.Awake = true;
+    }
+
     public Blob SpawnBlob(Vector2 position, float radius, int type, int renderDataID)
     {
-        var blob = new Blob(position, radius, type, Renderer.Instance.GetRenderData(renderDataID));
+        var renderData = Renderer.Instance.GetRenderData(renderDataID);
+        var blob = new Blob(position, radius, type, renderData);
+
+        var body = _world.CreateBody(ToMeters(position), 0f, AetherBodyType.Dynamic);
+        body.SleepingAllowed = true;
+        body.IsBullet = true;
+        body.LinearDamping = 0.05f;
+        body.AngularDamping = 1f;
+
+        var fixture = body.CreateCircle(radius / PixelsPerMeter, BlobDensity);
+        fixture.Friction = BlobFriction;
+        fixture.Restitution = BlobRestitution;
+        body.ResetMassData();
+
+        blob.PhysicsBody = body;
+        blob.PhysicsFixture = fixture;
+        _bodyToBlob[body] = blob;
         Blobs.Add(blob);
         return blob;
     }
@@ -219,6 +262,12 @@ public class BlobsManager
     {
         _toRemove.Add(blob);
     }
+
+    private static AetherVector2 ToMeters(Vector2 value) =>
+        new(value.X / PixelsPerMeter, value.Y / PixelsPerMeter);
+
+    private static Vector2 ToPixels(AetherVector2 value) =>
+        new(value.X * PixelsPerMeter, value.Y * PixelsPerMeter);
 }
 
 public class Blob
@@ -230,6 +279,9 @@ public class Blob
     public float AngularVelocity;
     public int Type;
     public RenderData RenderData;
+
+    internal AetherBody? PhysicsBody;
+    internal AetherFixture? PhysicsFixture;
 
     public Blob(Vector2 position, float radius, int type, RenderData renderData)
     {

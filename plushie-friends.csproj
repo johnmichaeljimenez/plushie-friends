@@ -13,8 +13,13 @@
     <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Aether.Physics2D" Version="2.2.0" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
     <ProjectReference Include="..\YesodScript\YesodScript.Runtime.Raylib.Web\YesodScript.Runtime.Raylib.Web.csproj" />
+    <TrimmerRootAssembly Include="$(AssemblyName)" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">

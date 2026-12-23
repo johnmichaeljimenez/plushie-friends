@@ -1,13 +1,13 @@
 @_INIT
 	DEFVAR score 0 int
 
-	DEFVAR spd 40 int
+	DEFVAR spd 3 int
 	DEFVAR px 0 int
 	DEFVAR px_ind 0 int
 	DEFVAR rangemin -500 int
 	DEFVAR rangemax 500 int
 	DEFVAR height 400 int
-	CAM 0 [[height]] 1
+	CAM 0 300 4
 	BREAK
 
 @GAME:START
