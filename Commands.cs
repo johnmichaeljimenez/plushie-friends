@@ -38,7 +38,7 @@ public class UpdateBlobsManager : PFCommand
         if (merge is not { } pair)
             return;
 
-        var fired = VM.FireTrigger($"BLOB:MERGE {pair.R1} {pair.R2}", Instruction);
+        var fired = VM.FireTrigger($"BLOB:MERGE {pair.R1} {pair.R2} {pair.Type}", Instruction);
         foreach (var instruction in fired)
         {
             if (!instruction.IsRunning)

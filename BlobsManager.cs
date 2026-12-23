@@ -22,7 +22,7 @@ public class BlobsManager
         _toRemove.Clear();
     }
 
-    public (int R1, int R2)? Update(float rangeMin, float rangeMax, float height)
+    public (int R1, int R2, int Type)? Update(float rangeMin, float rangeMax, float height)
     {
         ApplyPendingRemovals();
         if (Blobs.Count == 0)
@@ -62,7 +62,7 @@ public class BlobsManager
 
                 var rsum = a.Radius + b.Radius + MergeSlop;
                 if ((b.Position - a.Position).LengthSquared() <= rsum * rsum)
-                    return (a.RenderData.ID, b.RenderData.ID);
+                    return (a.RenderData.ID, b.RenderData.ID, a.Type);
             }
         }
 
@@ -195,6 +195,7 @@ public class BlobsManager
         a.Velocity = (a.Velocity + b.Velocity) * 0.5f;
         a.Angle = (a.Angle + b.Angle) * 0.5f;
         a.AngularVelocity = (a.AngularVelocity + b.AngularVelocity) * 0.5f;
+        
         a.Type += 1;
         a.RenderData.X = a.Position.X;
         a.RenderData.Y = a.Position.Y;
