@@ -1,0 +1,31 @@
+@_INIT
+	DEFVAR score 0 int
+	DEFVAR topscore 0 int
+
+	DEFVAR combo 0 int
+	DEFVAR maxcombo 0 int
+	DEFVAR topcombo 0 int
+
+	REGSAVEVAR "game" topscore
+	REGSAVEVAR "game" topcombo
+
+@STATS:ADDSCORE <amt>
+	ADD score <amt>
+	JUMPLT [[score]] [[topscore]] END
+
+	SETVAR topscore [[score]]
+	SAVEDATA "game" "save"
+	>END
+		BREAK
+
+@STATS:RESET
+	SETVAR score 0
+	SETVAR combo 0
+	SETVAR maxcombo 0
+
+	LOADDATA "game" "save"
+	BREAK
+
+@STATS:SAVE
+	SAVEDATA "game" "save"
+	BREAK

@@ -1,4 +1,3 @@
-#this is basically a game like suika game
 @_INIT
 	DEFVAR BLOB_RADIUS 100 float
 	BREAK
