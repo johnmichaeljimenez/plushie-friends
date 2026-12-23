@@ -11,12 +11,28 @@
 
 @STATS:ADDSCORE <amt>
 	ADD score <amt>
-	JUMPLT [[score]] [[topscore]] END
+	JUMPLT [[score]] [[topscore]] ENDSCORE
 
 	SETVAR topscore [[score]]
 	SAVEDATA "game" "save"
-	>END
+	>ENDSCORE
 		BREAK
+
+@STATS:ADDCOMBO
+	ADD combo 1
+	JUMPLT [[combo]] [[maxcombo]] ENDCOMBO
+	SETVAR maxcombo [[combo]]
+
+	JUMPLT [[combo]] [[topcombo]] ENDCOMBO
+	SETVAR topcombo [[combo]]
+	SAVEDATA "game" "save"
+
+	>ENDCOMBO
+		BREAK
+	
+@STATS:RESETCOMBO
+	SETVAR combo 0
+	BREAK
 
 @STATS:RESET
 	SETVAR score 0

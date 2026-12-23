@@ -13,6 +13,8 @@
 	$BLOBDATA:GET [[_i]] _score _newScale _newSprite
 
 	$STATS:ADDSCORE [[_score]]
+	$STATS:ADDCOMBO
+
 	$BLOBDATA:APPLY <r1> [[_newScale]] [[_newSprite]]
 	SETVAR _newRadius [[_newScale]]
 	MUL _newRadius [[BLOB_RADIUS]]

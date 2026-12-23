@@ -70,6 +70,7 @@
 		BREAK
 
 	>SPAWN
+		$STATS:RESETCOMBO
 		$BLOB:SPAWN [[px]] 0 [[next0]]
 
 		SETVAR next0 [[next1]]
