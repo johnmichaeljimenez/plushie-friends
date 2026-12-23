@@ -27,9 +27,12 @@ public class UpdateBlobsManager : PFCommand
     [CommandParameter] private float rangeMax = 500f;
     [CommandParameter] private float height = 400f;
 
+    private readonly List<Instruction> _waiting = new();
+
     public override void OnEnter()
     {
         base.OnEnter();
+        _waiting.Clear();
 
         var merge = PFVM.BlobsManager.Update(rangeMin, rangeMax, height);
         if (merge is not { } pair)
@@ -42,7 +45,21 @@ public class UpdateBlobsManager : PFCommand
                 continue;
 
             VM.RunInline(instruction, 0f);
+            if (instruction.IsRunning)
+                _waiting.Add(instruction);
         }
+    }
+
+    public override bool OnTick(float deltaTime)
+    {
+        foreach (var instruction in _waiting)
+        {
+            if (instruction.IsRunning)
+                return false;
+        }
+
+        _waiting.Clear();
+        return true;
     }
 }
 
