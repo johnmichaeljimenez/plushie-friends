@@ -8,14 +8,16 @@ using AetherBodyType = nkast.Aether.Physics2D.Dynamics.BodyType;
 
 public class BlobsManager
 {
-    private const float PixelsPerMeter = 100f;
+    private const float PixelsPerMeter = 64f;
     private const float DeltaTime = 1f / 60f;
-    private const float GravityPixelsPerSecondSquared = 1000f;
+    private const float Gravity = 9.81f;
     private const float BlobDensity = 1f;
-    private const float BlobFriction = 5f;
+    private const float BlobFriction = 0.6f;
     private const float BlobRestitution = 0.1f;
-    private const float WallFriction = 5f;
-    private const float WallRestitution = 0.15f;
+    private const float WallFriction = 0.8f;
+    private const float WallRestitution = 0f;
+    private const float BlobLinearDamping = 0.1f;
+    private const float BlobAngularDamping = 2f;
 
     public readonly List<Blob> Blobs = new();
     private readonly List<Blob> _toRemove = new();
@@ -30,7 +32,7 @@ public class BlobsManager
 
     public BlobsManager()
     {
-        _world = new AetherWorld(new AetherVector2(0f, GravityPixelsPerSecondSquared / PixelsPerMeter));
+        _world = new AetherWorld(new AetherVector2(0f, Gravity));
     }
 
     public void Reset()
@@ -106,14 +108,14 @@ public class BlobsManager
 
         var minX = rangeMin / PixelsPerMeter;
         var maxX = rangeMax / PixelsPerMeter;
-        var top = 0f;
         var bottom = height / PixelsPerMeter;
+        var wallTop = -height / PixelsPerMeter;
+        var wallBottom = height * 1.5f / PixelsPerMeter;
 
         _boundsBody = _world.CreateBody(AetherVector2.Zero, 0f, AetherBodyType.Static);
-        AddWall(new AetherVector2(minX, top), new AetherVector2(maxX, top));
         AddWall(new AetherVector2(minX, bottom), new AetherVector2(maxX, bottom));
-        AddWall(new AetherVector2(minX, top), new AetherVector2(minX, bottom));
-        AddWall(new AetherVector2(maxX, top), new AetherVector2(maxX, bottom));
+        AddWall(new AetherVector2(minX, wallTop), new AetherVector2(minX, wallBottom));
+        AddWall(new AetherVector2(maxX, wallTop), new AetherVector2(maxX, wallBottom));
         _hasBounds = true;
     }
 
@@ -136,6 +138,7 @@ public class BlobsManager
         blob.AngularVelocity = body.AngularVelocity;
         blob.RenderData.X = blob.Position.X;
         blob.RenderData.Y = blob.Position.Y;
+        blob.RenderData.Rotation = body.Rotation * (180f / MathF.PI);
     }
 
     private (int R1, int R2, int Type)? FindMergePair()
@@ -211,6 +214,7 @@ public class BlobsManager
         a.AngularVelocity = newAngularVelocity;
         a.RenderData.X = newPosition.X;
         a.RenderData.Y = newPosition.Y;
+        a.RenderData.Rotation = newAngle * (180f / MathF.PI);
 
         Renderer.Instance.RemoveRenderData(r2);
         Blobs.RemoveAt(bIndex);
@@ -242,9 +246,8 @@ public class BlobsManager
 
         var body = _world.CreateBody(ToMeters(position), 0f, AetherBodyType.Dynamic);
         body.SleepingAllowed = true;
-        body.IsBullet = true;
-        body.LinearDamping = 0.05f;
-        body.AngularDamping = 1f;
+        body.LinearDamping = BlobLinearDamping;
+        body.AngularDamping = BlobAngularDamping;
 
         var fixture = body.CreateCircle(radius / PixelsPerMeter, BlobDensity);
         fixture.Friction = BlobFriction;

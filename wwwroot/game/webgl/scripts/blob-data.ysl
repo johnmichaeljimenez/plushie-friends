@@ -19,7 +19,10 @@
 	BREAK
 
 @BLOBDATA:APPLY <renderID> <size> <spriteID>
-	EDIT <renderID> "ScaleX" <size>
-	EDIT <renderID> "ScaleY" <size>
+	#original draw scale: radius / 64 = (size * 100) / 64
+	DEFVAR _scale <size> float
+	MUL _scale 1.5625
+	EDIT <renderID> "ScaleX" [[_scale]]
+	EDIT <renderID> "ScaleY" [[_scale]]
 	EDIT <renderID> "SpriteID" <spriteID>
 	BREAK

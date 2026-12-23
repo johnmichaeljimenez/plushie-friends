@@ -1,18 +1,18 @@
 @_INIT
 	DEFVAR score 0 int
 
-	DEFVAR spd 3 int
-	DEFVAR px 0 int
+	DEFVAR spd 3.333333 float
+	DEFVAR px 0 float
 	DEFVAR px_ind 0 int
-	DEFVAR rangemin -500 int
-	DEFVAR rangemax 500 int
-	DEFVAR height 400 int
-	CAM 0 300 4
+	DEFVAR rangemin -200 int
+	DEFVAR rangemax 200 int
+	DEFVAR height 500 int
+	CAM 0 480 2.5
 	BREAK
 
 @GAME:START
 	$BLOB:RESET
-	RENDER [[px]] 0 px_ind 10 "INDICATOR"
+	RENDER 0 -12 px_ind 10 "INDICATOR"
 	EDIT [[px_ind]] "SpriteID" "penguin"
 	EDIT [[px_ind]] "World" true
 	EDIT [[px_ind]] "ScaleX" 0.5
@@ -31,14 +31,14 @@
 
 	>MOVELEFT
 		SUB px spd
-		JUMPGE [[px]] [[rangemin]] AFTER
-		SETVAR px [[rangemin]]
+		JUMPGE [[px]] -185 AFTER
+		SETVAR px -185
 		JUMP AFTER
 		
 	>MOVERIGHT
 		ADD px spd
-		JUMPLE [[px]] [[rangemax]] AFTER
-		SETVAR px [[rangemax]]
+		JUMPLE [[px]] 185 AFTER
+		SETVAR px 185
 		JUMP AFTER
 
 	>AFTER

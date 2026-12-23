@@ -18,7 +18,7 @@
 	MUL _newRadius [[BLOB_RADIUS]]
 	MERGEBLOBS <r1> <r2> [[_newRadius]]
 
-	WAIT 0.2
+	WAIT 0.4
 	PRINT "MERGED"
 	BREAK
 

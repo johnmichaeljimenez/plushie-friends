@@ -1,7 +1,7 @@
 @_INIT
     LOADASSETS "assets"
 
-    BGCOLOR 100 100 100
+    BGCOLOR 0 77 153
     DEFVAR HELLO_ID 0 int
     RENDER 540 1230 HELLO_ID 100 "HELLO"
     EDIT [[HELLO_ID]] "Text" "Hello, World!"
