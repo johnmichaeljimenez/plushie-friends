@@ -1,0 +1,19 @@
+@_INIT
+	DEFVAR BLOBDATAcount 0 int
+	DEFLIST BLOBDATAscore int
+	DEFLIST BLOBDATAsize float
+	DEFLIST BLOBDATAsprite string
+	BREAK
+
+@BLOBDATA:ADD <score> <size> <sprite>
+	LISTADD BLOBDATAscore <score>
+	LISTADD BLOBDATAsize <size>
+	LISTADD BLOBDATAsprite <sprite>
+	ADD BLOBDATAcount 1
+	BREAK
+
+@BLOBDATA:GET <index> <outvarScore> <outvarSize> <outvarSprite>
+	LISTGET BLOBDATAscore <index> <outvarScore>
+	LISTGET BLOBDATAsize <index> <outvarSize>
+	LISTGET BLOBDATAsprite <index> <outvarSprite>
+	BREAK

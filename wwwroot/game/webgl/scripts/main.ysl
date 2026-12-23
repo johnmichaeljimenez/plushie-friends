@@ -7,6 +7,19 @@
     EDIT [[HELLO_ID]] "Text" "Hello, World!"
     EDIT [[HELLO_ID]] "FontSize" 120
 
+    SETVAR BLOBDATAcount 0
+    $BLOBDATA:ADD 1 0.1 "frog"
+    $BLOBDATA:ADD 3 0.2 "chick"
+    $BLOBDATA:ADD 6 0.3 "penguin"
+    $BLOBDATA:ADD 10 0.4 "pig"
+    $BLOBDATA:ADD 15 0.5 "cow"
+    $BLOBDATA:ADD 21 0.6 "buffalo"
+    $BLOBDATA:ADD 28 0.7 "crocodile"
+    $BLOBDATA:ADD 36 0.75 "gorilla"
+    $BLOBDATA:ADD 45 0.85 "hippo"
+    $BLOBDATA:ADD 55 0.9 "walrus"
+    $BLOBDATA:ADD 66 1 "whale"
+
     $GAME:START
 
     >LOOP
