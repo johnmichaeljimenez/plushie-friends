@@ -1,29 +1,38 @@
 @BLOB:MERGE <r1> <r2> <index>
 	DEFVAR _i <index> int
 	ADD _i 1
-
-	#final blob stage already, so no merge
-	JUMPGE [[_i]] BLOBDATAcount AFTER
-
 	DEFVAR _score 0 int
 	DEFVAR _newScale 0 float
 	DEFVAR _newSprite * string
 	DEFVAR _newRadius 0 float
+	DEFVAR _ignoredScore 0 int
 
-	$BLOBDATA:GET [[_i]] _score _newScale _newSprite
+	JUMPLT [[_i]] BLOBDATAcount NORMAL_MERGE
+	JUMPGT [[_i]] BLOBDATAcount AFTER
 
-	$STATS:ADDSCORE [[_score]]
-	$STATS:ADDCOMBO
+	#secret: two whales merge back into a chick and grant twice the whale score
+	$BLOBDATA:GET <index> _score _newScale _newSprite
+	MUL _score 2
+	SETVAR _i 1
+	$BLOBDATA:GET [[_i]] _ignoredScore _newScale _newSprite
+	JUMP APPLY_MERGE
 
-	$BLOBDATA:APPLY <r1> [[_newScale]] [[_newSprite]]
-	SETVAR _newRadius [[_newScale]]
-	MUL _newRadius [[BLOB_RADIUS]]
-	MERGEBLOBS <r1> <r2> [[_newRadius]]
+	>NORMAL_MERGE
+		$BLOBDATA:GET [[_i]] _score _newScale _newSprite
 
-	DEFVAR _mergeX 0.0 float
-	DEFVAR _mergeY 0.0 float
-	GETRENDERPOS <r1> _mergeX _mergeY
-	$ON:MERGE [[_mergeX]] [[_mergeY]]
+	>APPLY_MERGE
+		$STATS:ADDSCORE [[_score]]
+		$STATS:ADDCOMBO
+
+		$BLOBDATA:APPLY <r1> [[_newScale]] [[_newSprite]]
+		SETVAR _newRadius [[_newScale]]
+		MUL _newRadius [[BLOB_RADIUS]]
+		MERGEBLOBS <r1> <r2> [[_newRadius]] [[_i]]
+
+		DEFVAR _mergeX 0.0 float
+		DEFVAR _mergeY 0.0 float
+		GETRENDERPOS <r1> _mergeX _mergeY
+		$ON:MERGE [[_mergeX]] [[_mergeY]]
 
 	>AFTER
 		BREAK

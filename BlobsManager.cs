@@ -211,7 +211,10 @@ public class BlobsManager
         return null;
     }
 
-    public bool MergeByRenderData(int r1, int r2, float newRadius = 0f)
+    public bool MergeByRenderData(int r1, int r2, float newRadius = 0f) =>
+        MergeByRenderData(r1, r2, newRadius, -1);
+
+    public bool MergeByRenderData(int r1, int r2, float newRadius, int newType)
     {
         if (r1 == r2)
             return false;
@@ -244,7 +247,7 @@ public class BlobsManager
             b.OutlineRenderData = null;
         }
 
-        a.Type += 1;
+        a.Type = newType >= 0 ? newType : a.Type + 1;
         if (newRadius > 0f)
             ReplaceRadius(a, newRadius);
 
