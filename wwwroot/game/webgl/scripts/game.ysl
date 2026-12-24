@@ -2,7 +2,6 @@
 	DEFVAR spd 3.333333 float
 	DEFVAR px 0 float
 	DEFVAR px_ind 0 int
-	DEFVAR next_label 0 int
 	DEFVAR next_blob 0 int
 	DEFVAR next0 0 int
 	DEFVAR next1 0 int
@@ -23,7 +22,7 @@
 	DEFVAR touch_last_y 0.0 float
 	DEFVAR touch_cancel_dist 150.0 float
 
-	CAM 0 200 [[camzoom]]
+	CAM 0 289.2 [[camzoom]]
 	BREAK
 
 @GAME:START
@@ -45,8 +44,6 @@
 	RENDER 0 -12 px_ind 10 "INGAME"
 	EDIT [[px_ind]] "World" true
 
-	RENDER 880 90 next_label 10 "INGAME"
-	EDIT [[next_label]] "SpriteID" "UI/next"
 	RENDER 880 150 next_blob 10 "INGAME"
 	EDIT [[next_blob]] "ScaleX" 0.5
 	EDIT [[next_blob]] "ScaleY" 0.5

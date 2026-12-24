@@ -17,7 +17,7 @@
     $BLOBDATA:ADD 66 1 "whale"
 
     DEFVAR _bg 0 int
-    RENDER 0 200 _bg -1000 "BG"
+    RENDER 0 289.2 _bg -1000 "BG"
     EDIT [[_bg]] "SpriteID" "background"
     EDIT [[_bg]] "World" true
     EDIT [[_bg]] "ScaleX" 0.4

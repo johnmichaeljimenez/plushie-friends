@@ -34,7 +34,7 @@
   </style>
 </head>
 
-<body>
+<body class="preview">
   <div id="yesod-ui-overlay"></div>
   <script type="module">
     const overlay = document.getElementById('yesod-ui-overlay');
@@ -229,11 +229,16 @@
     await loadCustomJs();
 
     // optional preview commands ex: preview.html?send=setstate:end&send=updatescore:1234
-    for (const raw of new URLSearchParams(window.location.search).getAll('send')) {
-      const separator = raw.indexOf(':');
-      const command = separator === -1 ? raw : raw.slice(0, separator);
-      const args = separator === -1 ? '' : raw.slice(separator + 1);
-      window.setTimeout(() => globalThis.__yesodWebSend(command, args), 50);
+    const sendCommands = new URLSearchParams(window.location.search).getAll('send');
+    if (sendCommands.length === 0) {
+      window.setTimeout(() => globalThis.__yesodWebSend('setstate', 'ingame'), 50);
+    } else {
+      for (const raw of sendCommands) {
+        const separator = raw.indexOf(':');
+        const command = separator === -1 ? raw : raw.slice(0, separator);
+        const args = separator === -1 ? '' : raw.slice(separator + 1);
+        window.setTimeout(() => globalThis.__yesodWebSend(command, args), 50);
+      }
     }
   </script>
 </body>

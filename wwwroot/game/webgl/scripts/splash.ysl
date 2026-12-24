@@ -1,8 +1,6 @@
 @_INIT
 	DEFVAR splash_continue false bool
 	DEFVAR ridTitle 0 int
-	DEFVAR ridAuthor 0 int
-	DEFVAR ridStart 0 int
 	BREAK
 
 @SPLASH:SHOW
@@ -15,18 +13,6 @@
 	EDIT [[ridTitle]] "SpriteID" "UI/logo"
 	EDIT [[ridTitle]] "ScaleX" 1.6
 	EDIT [[ridTitle]] "ScaleY" 1.6
-
-	RENDER 4 2456 ridAuthor 1000 "SPLASH"
-	EDIT [[ridAuthor]] "SpriteID" "UI/author"
-	EDIT [[ridAuthor]] "OriginX" 0
-	EDIT [[ridAuthor]] "OriginY" 1
-	EDIT [[ridAuthor]] "ScaleX" 1.6
-	EDIT [[ridAuthor]] "ScaleY" 1.6
-
-	RENDER 540 1700 ridStart 1000 "SPLASH"
-	EDIT [[ridStart]] "SpriteID" "UI/start"
-	EDIT [[ridStart]] "ScaleX" 1.4
-	EDIT [[ridStart]] "ScaleY" 1.4
 
 	WAIT 1
 	BREAK
@@ -41,9 +27,6 @@
 		TWEEN [[ridTitle]] "Opacity" 1 0 false 0.2 "QUAD"
 		TWEEN [[ridTitle]] "ScaleX" 0 0.5 true 0.2 "QUAD"
 		TWEEN [[ridTitle]] "ScaleY" 0 0.5 true 0.2 "QUAD"
-		TWEEN [[ridAuthor]] "Y" 0 100 true 0.2 "QUAD"
-		TWEEN [[ridStart]] "Opacity" 1 0 false 0.2 "QUAD"
-		TWEEN [[ridStart]] "Y" 0 100 true 0.2 "QUAD"
 		WAIT 0.5
 		SETVAR splash_continue true
 		BREAK

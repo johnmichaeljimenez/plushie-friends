@@ -11,12 +11,13 @@
 
 @STATS:ADDSCORE <amt>
 	ADD score <amt>
-	WEBSEND "updatescore" "[[score]]"
 	JUMPLT [[score]] [[topscore]] ENDSCORE
 
 	SETVAR topscore [[score]]
 	SAVEDATA "game" "save"
 	>ENDSCORE
+		WEBSEND "updatescore" "[[score]]"
+		WEBSEND "updatetopscore" "[[topscore]]"
 		BREAK
 
 @STATS:ADDCOMBO
@@ -29,10 +30,14 @@
 	SAVEDATA "game" "save"
 
 	>ENDCOMBO
+		WEBSEND "updatecombo" "[[combo]]"
+		WEBSEND "updatemaxcombo" "[[maxcombo]]"
+		WEBSEND "updatetopcombo" "[[topcombo]]"
 		BREAK
 	
 @STATS:RESETCOMBO
 	SETVAR combo 0
+	WEBSEND "updatecombo" "[[combo]]"
 	BREAK
 
 @STATS:RESET
@@ -42,6 +47,10 @@
 
 	LOADDATA "game" "save"
 	WEBSEND "updatescore" "[[score]]"
+	WEBSEND "updatetopscore" "[[topscore]]"
+	WEBSEND "updatecombo" "[[combo]]"
+	WEBSEND "updatemaxcombo" "[[maxcombo]]"
+	WEBSEND "updatetopcombo" "[[topcombo]]"
 	BREAK
 
 @STATS:SAVE
