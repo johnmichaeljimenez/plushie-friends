@@ -1,5 +1,6 @@
 @_INIT
     LOADASSETS "assets"
+    PLAYBGM "BGM" 0.6
 
     BGCOLOR 0 77 153
 
