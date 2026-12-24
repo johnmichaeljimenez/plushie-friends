@@ -10,6 +10,9 @@
 	BREAK
 
 @BLOB:SPAWN <x> <y> <t>
+	DEFVAR _type <t> int
+	WEBSEND "unlockblob" "[[_type]]"
+
 	DEFVAR _score 0 int
 	DEFVAR _newRadius 0 float
 	DEFVAR _newSprite * string

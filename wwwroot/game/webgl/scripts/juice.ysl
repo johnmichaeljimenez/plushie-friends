@@ -6,8 +6,13 @@
 	BREAK
 
 @ON:DROP
-	TWEEN [[px_ind]] "Opacity" 1 0.1 false 1 "BELL" "px_ind1"
-	TWEEN [[px_outline]] "Opacity" 1 0.1 false 1 "BELL" "px_ind2"
+	EDIT [[px_ind]] "Opacity" 0.1
+	EDIT [[px_outline]] "Opacity" 0.1
+	EDIT [[next_blob]] "Opacity" 0.5
+
+	TWEEN [[px_ind]] "Opacity" 0.1 1 false 0.2 "QUAD" "px_ind1" false 0.8
+	TWEEN [[px_outline]] "Opacity" 0.1 1 false 0.2 "QUAD" "px_ind2" false 0.8
+	TWEEN [[next_blob]] "Opacity" 0.5 1 false 0.2 "QUAD" "next_blob" false 0.2
 	BREAK
 
 @ON:MERGE <x> <y>

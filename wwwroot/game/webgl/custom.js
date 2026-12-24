@@ -98,6 +98,29 @@
 
   for (const name of Object.keys(statEls)) setStat(name, '0');
 
+  // Spawnable blobs (frog through cow) are always available; higher tiers unlock
+  // once they exist during this browser session.
+  const progressionSteps = Array.from(document.querySelectorAll('.blob-step[data-blob]'));
+  let latestUnlockedBlob = 4;
+
+  const refreshProgressionLocks = () => {
+    for (const el of progressionSteps) {
+      const index = Number.parseInt(el.dataset.blob || '', 10);
+      if (!Number.isNaN(index)) {
+        el.classList.toggle('locked', index > latestUnlockedBlob);
+      }
+    }
+  };
+  refreshProgressionLocks();
+
+  const unlockBlob = (raw) => {
+    const index = Number.parseInt(raw, 10);
+    if (Number.isNaN(index) || index <= latestUnlockedBlob) return;
+    latestUnlockedBlob = index;
+    refreshProgressionLocks();
+  };
+
+  Yesod.on('unlockblob', unlockBlob);
   Yesod.on('setstate', setState);
   Yesod.on('updatescore', (args) => setStat('score', args));
   Yesod.on('updatetopscore', (args) => setStat('topscore', args));

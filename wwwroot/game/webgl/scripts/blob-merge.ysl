@@ -21,6 +21,7 @@
 		$BLOBDATA:GET [[_i]] _score _newScale _newSprite
 
 	>APPLY_MERGE
+		WEBSEND "unlockblob" "[[_i]]"
 		$STATS:ADDSCORE [[_score]]
 		$STATS:ADDCOMBO
 
