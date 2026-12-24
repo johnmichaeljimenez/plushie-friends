@@ -1,13 +1,11 @@
 <img class="preview-bg" src="assets/background.png" alt="">
 
-<!-- <div class="screen" id="splash">
-  <div class="pf-text pf-text--sm" style="position:absolute; bottom:25px; left:25px;">
-    made by rateater93
+<div class="screen" id="splash">
+  <div class="splash-author pf-text pf-text--sm">made by rateater93</div>
+  <div class="splash-start">
+    <span class="pf-text splash-start-text">CLICK to start!</span>
   </div>
-  <div class="pf-text" style="position:absolute; top:60%; left:50%; transform:translate(-50%, -50%); font-size: 100px;">
-    CLICK to start!
-  </div>
-</div> -->
+</div>
 
 <div class="screen" id="ingame">
   <div class="ingame-hud">
@@ -73,8 +71,24 @@
   </div>
 </div>
 
-<!-- <div class="screen" id="end">
-  <div style="background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(10px); position: absolute; top: 0; left: 0; width: 100%; height: 100%;">
-    
+<div class="screen" id="end">
+  <div class="end-backdrop"></div>
+  <div class="end-content">
+    <div class="pf-text pf-text--xl end-title">GAME OVER</div>
+
+    <div class="end-stats">
+      <div class="end-stat hud-panel">
+        <div class="pf-text pf-text--xs">SCORE</div>
+        <div class="pf-text pf-text--number pf-text--lg" data-stat="score">0</div>
+      </div>
+      <div class="end-stat hud-panel">
+        <div class="pf-text pf-text--xs">MAX COMBO</div>
+        <div class="pf-text pf-text--number pf-text--lg" data-stat="maxcombo">0</div>
+      </div>
+    </div>
+
+    <div class="end-hint hud-panel">
+      <span class="pf-text pf-text--md">CLICK to retry!</span>
+    </div>
   </div>
-</div> -->
+</div>

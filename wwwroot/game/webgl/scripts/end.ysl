@@ -7,64 +7,6 @@
 	SHOW false "HELLO"
 	SETVAR end_continue false
 	WEBSEND "setstate" "end"
-
-	#stub visuals (replace with real game-over UI later)
-	DEFVAR _title 0 int
-	DEFVAR _score 0 int
-	DEFVAR _combo 0 int
-	DEFVAR _maxcombo 0 int
-	DEFVAR _topscore 0 int
-	DEFVAR _topcombo 0 int
-	DEFVAR _hint 0 int
-
-	RENDER 540 700 _title 2000 "ENDGAME"
-	EDIT [[_title]] "Text" "GAME OVER"
-	EDIT [[_title]] "FontSize" 110
-	EDIT [[_title]] "Tint.R" 20
-	EDIT [[_title]] "Tint.G" 40
-	EDIT [[_title]] "Tint.B" 80
-
-	RENDER 540 950 _score 2000 "ENDGAME"
-	EDIT [[_score]] "Text" "Score: [[score]]"
-	EDIT [[_score]] "FontSize" 56
-	EDIT [[_score]] "Tint.R" 20
-	EDIT [[_score]] "Tint.G" 40
-	EDIT [[_score]] "Tint.B" 80
-
-	RENDER 540 1050 _combo 2000 "ENDGAME"
-	EDIT [[_combo]] "Text" "Combo: [[combo]]"
-	EDIT [[_combo]] "FontSize" 48
-	EDIT [[_combo]] "Tint.R" 20
-	EDIT [[_combo]] "Tint.G" 40
-	EDIT [[_combo]] "Tint.B" 80
-
-	RENDER 540 1140 _maxcombo 2000 "ENDGAME"
-	EDIT [[_maxcombo]] "Text" "Max Combo: [[maxcombo]]"
-	EDIT [[_maxcombo]] "FontSize" 48
-	EDIT [[_maxcombo]] "Tint.R" 20
-	EDIT [[_maxcombo]] "Tint.G" 40
-	EDIT [[_maxcombo]] "Tint.B" 80
-
-	RENDER 540 1280 _topscore 2000 "ENDGAME"
-	EDIT [[_topscore]] "Text" "Top Score: [[topscore]]"
-	EDIT [[_topscore]] "FontSize" 48
-	EDIT [[_topscore]] "Tint.R" 20
-	EDIT [[_topscore]] "Tint.G" 40
-	EDIT [[_topscore]] "Tint.B" 80
-
-	RENDER 540 1370 _topcombo 2000 "ENDGAME"
-	EDIT [[_topcombo]] "Text" "Top Combo: [[topcombo]]"
-	EDIT [[_topcombo]] "FontSize" 48
-	EDIT [[_topcombo]] "Tint.R" 20
-	EDIT [[_topcombo]] "Tint.G" 40
-	EDIT [[_topcombo]] "Tint.B" 80
-
-	RENDER 540 1650 _hint 2000 "ENDGAME"
-	EDIT [[_hint]] "Text" "Click / Tap to continue"
-	EDIT [[_hint]] "FontSize" 52
-	EDIT [[_hint]] "Tint.R" 20
-	EDIT [[_hint]] "Tint.G" 40
-	EDIT [[_hint]] "Tint.B" 80
 	WAIT 1
 	BREAK
 

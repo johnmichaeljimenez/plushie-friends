@@ -29,9 +29,9 @@
 	CLEAR "INGAME"
 	SHOW true "HELLO"
 	SETVAR game_over false
-	WEBSEND "setstate" "ingame"
 
 	$STATS:RESET
+	WEBSEND "setstate" "ingame"
 	$BLOB:RESET
 	SETVAR px 0
 	SETVAR cooldown 1

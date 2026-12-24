@@ -127,6 +127,7 @@ body {
 }
 
 .screen {
+  display: none;
   position: absolute;
   top: 0;
   left: 0;
@@ -134,6 +135,10 @@ body {
   height: 100%;
   padding: 25px;
   z-index: 1;
+}
+
+.screen.active {
+  display: block;
 }
 
 /* reference only */
@@ -158,18 +163,14 @@ body.preview .preview-bg {
   box-shadow: 0 8px 22px rgba(80, 45, 15, 0.08);
 }
 
-#ingame {
-  display: none;
+#ingame,
+#end {
   padding: 0;
-}
-
-#ingame.active {
-  display: block;
 }
 
 .ingame-hud {
   position: absolute;
-  top: 150px;
+  top: 50px;
   left: 40px;
   width: 1000px;
   display: flex;
@@ -282,4 +283,91 @@ body.preview .preview-bg {
   border-radius: 999px;
   box-sizing: border-box;
   text-align: center;
+}
+
+.splash-author {
+  position: absolute;
+  bottom: 25px;
+  left: 25px;
+}
+
+.splash-start {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.splash-start-text {
+  font-size: 100px;
+}
+
+.end-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.end-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+  padding: 80px 40px;
+  box-sizing: border-box;
+}
+
+.end-title {
+  text-align: center;
+}
+
+.end-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+}
+
+.end-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 360px;
+  min-height: 168px;
+  padding: 14px 12px;
+  box-sizing: border-box;
+  border-radius: 28px;
+}
+
+.end-hint {
+  padding: 16px 38px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+@keyframes end-hint-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+.end-hint .pf-text {
+  animation: end-hint-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .end-hint .pf-text {
+    animation: none;
+  }
 }

@@ -59,19 +59,17 @@
     }
   };
 
-  const statEls = {
-    score: document.querySelector('[data-stat="score"]'),
-    topscore: document.querySelector('[data-stat="topscore"]'),
-    combo: document.querySelector('[data-stat="combo"]'),
-    maxcombo: document.querySelector('[data-stat="maxcombo"]'),
-    topcombo: document.querySelector('[data-stat="topcombo"]'),
-  };
+  const statEls = {};
+  for (const name of ['score', 'topscore', 'combo', 'maxcombo', 'topcombo']) {
+    statEls[name] = Array.from(document.querySelectorAll(`[data-stat="${name}"]`));
+  }
 
   const setStat = (name, raw) => {
     const parsed = Number.parseInt(raw, 10);
     const value = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
-    const el = statEls[name];
-    if (el) el.textContent = String(value);
+    for (const el of statEls[name] || []) {
+      el.textContent = String(value);
+    }
   };
 
   for (const name of Object.keys(statEls)) setStat(name, '0');
