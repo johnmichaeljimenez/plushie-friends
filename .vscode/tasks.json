@@ -2,6 +2,71 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "web:serve",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "dev.py"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "yesod-dev-server",
+        "pattern": {
+          "regexp": "^__yesod_no_diagnostics__$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^Starting dev server",
+          "endsPattern": "^Serving https?://"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "web:preview-serve",
+      "type": "process",
+      "command": "python",
+      "args": ["-u", "dev.py", "--preview"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "yesod-dev-server",
+        "pattern": {
+          "regexp": "^__yesod_no_diagnostics__$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^Starting dev server",
+          "endsPattern": "^Serving https?://"
+        }
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "web:stop",
+      "type": "process",
+      "command": "python",
+      "args": ["dev.py", "--stop"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    },
+    {
       "label": "build",
       "type": "process",
       "command": "dotnet",

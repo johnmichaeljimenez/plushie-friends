@@ -2,14 +2,22 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Launch Plushie Friends (Desktop)",
-      "type": "coreclr",
+      "name": "Launch Plushie Friends (Web)",
+      "type": "msedge",
       "request": "launch",
-      "preLaunchTask": "build",
-      "program": "${workspaceFolder}/bin/Debug/net10.0/plushie-friends.dll",
-      "cwd": "${workspaceFolder}",
-      "console": "integratedTerminal",
-      "stopAtEntry": false
+      "url": "http://127.0.0.1:5199/",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "web:serve",
+      "postDebugTask": "web:stop"
+    },
+    {
+      "name": "UI Preview Only (Web)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://127.0.0.1:5199/game/webgl/preview.html",
+      "webRoot": "${workspaceFolder}",
+      "preLaunchTask": "web:preview-serve",
+      "postDebugTask": "web:stop"
     }
   ]
 }
