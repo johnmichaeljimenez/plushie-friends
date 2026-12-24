@@ -1,3 +1,10 @@
+body {
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+
 @font-face {
   font-family: "InFormal";
   src: url("./assets/InFormal_Style_Thin.otf") format("opentype");
@@ -31,12 +38,10 @@
   --pf-fill-end: 84%;
 
   /* approximate PSD inner bevel highlight with a top sheen */
-  --pf-highlight: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.48) 8%,
-    rgba(255, 255, 255, 0.3) 12%,
-    rgba(255, 255, 255, 0) 22%
-  );
+  --pf-highlight: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.48) 8%,
+      rgba(255, 255, 255, 0.3) 12%,
+      rgba(255, 255, 255, 0) 22%);
 
   /* outer stroke: pseudo stroke is 2x so half shows outside the fill */
   --pf-stroke-color: #8d2e00;
@@ -61,9 +66,7 @@
 
   color: transparent;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(
-    var(--pf-shadow-x) var(--pf-shadow-y) var(--pf-shadow-blur) var(--pf-shadow-color)
-  );
+  filter: drop-shadow(var(--pf-shadow-x) var(--pf-shadow-y) var(--pf-shadow-blur) var(--pf-shadow-color));
 }
 
 .pf-text::before,
@@ -85,11 +88,9 @@
   z-index: -1;
   background-image:
     var(--pf-highlight),
-    linear-gradient(
-      var(--pf-fill-angle),
+    linear-gradient(var(--pf-fill-angle),
       var(--pf-fill-top) var(--pf-fill-start),
-      var(--pf-fill-bottom) var(--pf-fill-end)
-    );
+      var(--pf-fill-bottom) var(--pf-fill-end));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -99,16 +100,14 @@
 .pf-text--number {
   --pf-fill-top: #ff6535;
   --pf-fill-bottom: #ff6535;
-  --pf-highlight: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.45) 6%,
-    rgba(255, 255, 255, 0.28) 10%,
-    rgba(255, 255, 255, 0) 17%
-  );
+  --pf-highlight: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.45) 6%,
+      rgba(255, 255, 255, 0.28) 10%,
+      rgba(255, 255, 255, 0) 17%);
 }
 
 .pf-text--xs {
-  font-size: 34px;
+  font-size: 40px;
 }
 
 .pf-text--sm {
@@ -120,7 +119,7 @@
 }
 
 .pf-text--lg {
-  font-size: 60px;
+  font-size: 80px;
 }
 
 .pf-text--xl {
@@ -156,8 +155,6 @@ body.preview .preview-bg {
 .hud-panel {
   background: rgba(255, 255, 255, 0.3);
   border: 1px solid rgba(255, 255, 255, 0.38);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 8px 22px rgba(80, 45, 15, 0.08);
 }
 
@@ -172,7 +169,7 @@ body.preview .preview-bg {
 
 .ingame-hud {
   position: absolute;
-  top: 30px;
+  top: 150px;
   left: 40px;
   width: 1000px;
   display: flex;
@@ -191,7 +188,7 @@ body.preview .preview-bg {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
   width: 100%;
-  margin-top: 28px;
+  margin-top: 50px;
 }
 
 .ingame-stat {
@@ -208,7 +205,7 @@ body.preview .preview-bg {
 .ingame-next {
   position: absolute;
   top: 30px;
-  right: 90px;
+  right: 40px;
   width: 180px;
   display: flex;
   justify-content: center;
@@ -216,11 +213,11 @@ body.preview .preview-bg {
 
 .ingame-bottom {
   position: absolute;
-  top: 1770px;
+  top: 1600px;
   left: 40px;
   right: 40px;
   bottom: 0;
-  padding: 190px 0 48px;
+  padding: 190px 0 400px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
