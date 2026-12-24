@@ -21,8 +21,13 @@
 	EDIT [[_r]] "World" true
 	$BLOBDATA:APPLY [[_r]] [[_newRadius]] [[_newSprite]]
 
+	DEFVAR _outline 0 int
+	RENDER <x> <y> _outline -1 "BLOB"
+	EDIT [[_outline]] "World" true
+	EDIT [[_outline]] "SpriteID" "white_circle"
+
 	MUL _newRadius [[BLOB_RADIUS]]
-	SPAWNBLOB <x> <y> [[_newRadius]] <t> [[_r]]
+	SPAWNBLOB <x> <y> [[_newRadius]] <t> [[_r]] [[_outline]]
 	BREAK
 
 @BLOB:RESET

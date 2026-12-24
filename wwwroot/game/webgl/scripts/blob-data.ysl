@@ -26,3 +26,12 @@
 	EDIT <renderID> "ScaleY" [[_scale]]
 	EDIT <renderID> "SpriteID" <spriteID>
 	BREAK
+
+@BLOBDATA:APPLYOUTLINE <outlineID> <size>
+	# 128px white circle texture -> blob radius = size * 100 plus 2.5px padding
+	DEFVAR _scale <size> float
+	MUL _scale 1.5625
+	ADD _scale 0.0390625
+	EDIT <outlineID> "ScaleX" [[_scale]]
+	EDIT <outlineID> "ScaleY" [[_scale]]
+	BREAK

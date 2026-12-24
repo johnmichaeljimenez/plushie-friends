@@ -13,11 +13,12 @@ public class SpawnBlob : PFCommand
     [CommandParameter] private float radius = 64;
     [CommandParameter] private int type = 0;
     [CommandParameter] private int renderDataID;
+    [CommandParameter] private int outlineRenderDataID = 0;
 
     public override void OnEnter()
     {
         base.OnEnter();
-        PFVM.BlobsManager.SpawnBlob(new(x, y), radius, type, renderDataID);
+        PFVM.BlobsManager.SpawnBlob(new(x, y), radius, type, renderDataID, outlineRenderDataID);
     }
 }
 

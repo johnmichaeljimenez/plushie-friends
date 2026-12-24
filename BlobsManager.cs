@@ -18,6 +18,7 @@ public class BlobsManager
     private const float WallRestitution = 0f;
     private const float BlobLinearDamping = 0.1f;
     private const float BlobAngularDamping = 2f;
+    private const float OutlinePadding = 2.5f;
 
     public readonly List<Blob> Blobs = new();
     private readonly List<Blob> _toRemove = new();
@@ -82,6 +83,12 @@ public class BlobsManager
                 blob.PhysicsFixture = null;
             }
 
+            if (blob.OutlineRenderData != null)
+            {
+                Renderer.Instance.RemoveRenderData(blob.OutlineRenderData.ID);
+                blob.OutlineRenderData = null;
+            }
+
             Blobs.Remove(blob);
         }
 
@@ -139,6 +146,38 @@ public class BlobsManager
         blob.RenderData.X = blob.Position.X;
         blob.RenderData.Y = blob.Position.Y;
         blob.RenderData.Rotation = body.Rotation * (180f / MathF.PI);
+        SyncOutline(blob);
+    }
+
+    private static void SyncOutline(Blob blob)
+    {
+        var outline = blob.OutlineRenderData;
+        if (outline == null)
+            return;
+
+        outline.X = blob.Position.X;
+        outline.Y = blob.Position.Y;
+        outline.Rotation = 0f;
+    }
+
+    private static void UpdateOutlineScale(Blob blob)
+    {
+        var outline = blob.OutlineRenderData;
+        if (outline == null)
+            return;
+
+        var outlineSize = outline.Sprite.Dimensions;
+        if (outlineSize.X <= 0f || outlineSize.Y <= 0f)
+            return;
+
+        var blobSize = blob.RenderData.Sprite.Dimensions;
+        var visualRadiusX = blobSize.X * MathF.Abs(blob.RenderData.ScaleX) * 0.5f;
+        var visualRadiusY = blobSize.Y * MathF.Abs(blob.RenderData.ScaleY) * 0.5f;
+        var outlineRadiusX = MathF.Max(blob.Radius, visualRadiusX) + OutlinePadding;
+        var outlineRadiusY = MathF.Max(blob.Radius, visualRadiusY) + OutlinePadding;
+
+        outline.ScaleX = outlineRadiusX * 2f / outlineSize.X;
+        outline.ScaleY = outlineRadiusY * 2f / outlineSize.Y;
     }
 
     private (int R1, int R2, int Type)? FindMergePair()
@@ -199,6 +238,12 @@ public class BlobsManager
         b.PhysicsBody = null;
         b.PhysicsFixture = null;
 
+        if (b.OutlineRenderData != null)
+        {
+            Renderer.Instance.RemoveRenderData(b.OutlineRenderData.ID);
+            b.OutlineRenderData = null;
+        }
+
         a.Type += 1;
         if (newRadius > 0f)
             ReplaceRadius(a, newRadius);
@@ -215,6 +260,7 @@ public class BlobsManager
         a.RenderData.X = newPosition.X;
         a.RenderData.Y = newPosition.Y;
         a.RenderData.Rotation = newAngle * (180f / MathF.PI);
+        SyncOutline(a);
 
         Renderer.Instance.RemoveRenderData(r2);
         Blobs.RemoveAt(bIndex);
@@ -235,6 +281,7 @@ public class BlobsManager
 
         blob.PhysicsFixture = fixture;
         blob.Radius = newRadius;
+        UpdateOutlineScale(blob);
         body.ResetMassData();
         body.Awake = true;
     }
@@ -250,10 +297,16 @@ public class BlobsManager
         return false;
     }
 
-    public Blob SpawnBlob(Vector2 position, float radius, int type, int renderDataID)
+    public Blob SpawnBlob(Vector2 position, float radius, int type, int renderDataID) =>
+        SpawnBlob(position, radius, type, renderDataID, 0);
+
+    public Blob SpawnBlob(Vector2 position, float radius, int type, int renderDataID, int outlineRenderDataID)
     {
         var renderData = Renderer.Instance.GetRenderData(renderDataID);
         var blob = new Blob(position, radius, type, renderData);
+
+        if (outlineRenderDataID != 0)
+            blob.OutlineRenderData = Renderer.Instance.GetRenderData(outlineRenderDataID);
 
         var body = _world.CreateBody(ToMeters(position), 0f, AetherBodyType.Dynamic);
         body.SleepingAllowed = true;
@@ -267,6 +320,8 @@ public class BlobsManager
 
         blob.PhysicsBody = body;
         blob.PhysicsFixture = fixture;
+        UpdateOutlineScale(blob);
+        SyncOutline(blob);
         _bodyToBlob[body] = blob;
         Blobs.Add(blob);
         return blob;
@@ -293,6 +348,7 @@ public class Blob
     public float AngularVelocity;
     public int Type;
     public RenderData RenderData;
+    public RenderData? OutlineRenderData;
 
     internal AetherBody? PhysicsBody;
     internal AetherFixture? PhysicsFixture;
