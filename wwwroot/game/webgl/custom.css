@@ -5,21 +5,6 @@ body {
 }
 
 
-@font-face {
-  font-family: "InFormal";
-  src: url("./assets/InFormal_Style_Thin.otf") format("opentype");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "InFormal";
-  src: url("./assets/InFormal_Style_Regular.otf") format("opentype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
 
 @font-face {
   font-family: "InFormal";
@@ -257,9 +242,13 @@ body.preview .preview-bg {
 
 .blob-step {
   flex: none;
-  width: 108px;
-  height: 108px;
+  width: 112px;
+  height: 112px;
+  padding: 4px;
+  box-sizing: border-box;
   object-fit: contain;
+  background: #fff;
+  border-radius: 50%;
   user-select: none;
   -webkit-user-drag: none;
   filter: drop-shadow(0 5px 6px rgba(80, 40, 10, 0.16));
@@ -293,7 +282,7 @@ body.preview .preview-bg {
 
 .splash-start {
   position: absolute;
-  top: 60%;
+  top: 57.2%;
   left: 50%;
   transform: translate(-50%, -50%);
 }
@@ -366,8 +355,145 @@ body.preview .preview-bg {
   animation: end-hint-pulse 1.6s ease-in-out infinite;
 }
 
+@keyframes ui-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ui-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ui-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-start-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes stat-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.screen.active .splash-author {
+  animation: ui-fade-in 0.35s ease-out both;
+}
+
+.screen.active .splash-start {
+  animation: splash-start-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.screen.active .ingame-hud {
+  animation: ui-rise-in 0.32s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+}
+
+.screen.active .ingame-stat {
+  animation: ui-pop-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.screen.active .ingame-stat:nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.screen.active .ingame-stat:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.screen.active .ingame-stat:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.screen.active .ingame-stat:nth-child(4) {
+  animation-delay: 160ms;
+}
+
+.screen.active .ingame-next {
+  animation: ui-pop-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) 60ms both;
+}
+
+.screen.active .ingame-progression {
+  animation: ui-rise-in 0.34s cubic-bezier(0.2, 1.2, 0.4, 1) 110ms both;
+}
+
+.screen.active .ingame-instruction {
+  animation: ui-rise-in 0.34s cubic-bezier(0.2, 1.2, 0.4, 1) 170ms both;
+}
+
+.screen.active .end-title {
+  animation: ui-pop-in 0.42s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.screen.active .end-stat {
+  animation: ui-rise-in 0.36s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+.screen.active .end-stat:nth-child(1) {
+  animation-delay: 70ms;
+}
+
+.screen.active .end-stat:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.screen.active .end-hint {
+  animation: ui-rise-in 0.36s cubic-bezier(0.2, 1.2, 0.4, 1) 200ms both;
+}
+
+.pf-text--number.stat-bump {
+  animation: stat-bump 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .end-hint .pf-text {
+  .end-hint .pf-text,
+  .screen.active .splash-author,
+  .screen.active .splash-start,
+  .screen.active .ingame-hud,
+  .screen.active .ingame-stat,
+  .screen.active .ingame-next,
+  .screen.active .ingame-progression,
+  .screen.active .ingame-instruction,
+  .screen.active .end-title,
+  .screen.active .end-stat,
+  .screen.active .end-hint,
+  .pf-text--number.stat-bump {
     animation: none;
   }
 }
