@@ -9,6 +9,7 @@
 	CLEAR "SPLASH"
 	SHOW false "HELLO"
 	SETVAR splash_continue false
+	WEBSEND "setstate" "splash"
 
 	RENDER 540 1320 ridTitle 1000 "SPLASH"
 	EDIT [[ridTitle]] "SpriteID" "UI/logo"

@@ -30,6 +30,7 @@
 	CLEAR "INGAME"
 	SHOW true "HELLO"
 	SETVAR game_over false
+	WEBSEND "setstate" "ingame"
 
 	$STATS:RESET
 	$BLOB:RESET

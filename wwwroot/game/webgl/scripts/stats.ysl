@@ -11,6 +11,7 @@
 
 @STATS:ADDSCORE <amt>
 	ADD score <amt>
+	WEBSEND "updatescore" "[[score]]"
 	JUMPLT [[score]] [[topscore]] ENDSCORE
 
 	SETVAR topscore [[score]]
@@ -40,6 +41,7 @@
 	SETVAR maxcombo 0
 
 	LOADDATA "game" "save"
+	WEBSEND "updatescore" "[[score]]"
 	BREAK
 
 @STATS:SAVE

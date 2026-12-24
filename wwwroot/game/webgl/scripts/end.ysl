@@ -6,6 +6,7 @@
 	CLEAR "ENDGAME"
 	SHOW false "HELLO"
 	SETVAR end_continue false
+	WEBSEND "setstate" "end"
 
 	#stub visuals (replace with real game-over UI later)
 	DEFVAR _title 0 int

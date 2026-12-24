@@ -1,0 +1,15 @@
+#yesod-web-hud {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  display: flex;
+  gap: 24px;
+  padding: 16px 28px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font: 700 34px/1.2 system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}

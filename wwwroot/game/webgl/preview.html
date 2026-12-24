@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#101418" />
+  <title>Plushie Friends - UI Preview</title>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101418;
+      touch-action: none;
+    }
+
+    body {
+      position: fixed;
+      inset: 0;
+    }
+
+    #yesod-ui-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="yesod-ui-overlay"></div>
+  <script type="module">
+    const overlay = document.getElementById('yesod-ui-overlay');
+
+    let config = { virtualWidth: 1080, virtualHeight: 2460 };
+    try {
+      const response = await fetch('./game.json', { cache: 'no-store' });
+      if (response.ok) {
+        config = await response.json();
+      }
+    } catch {
+      // fall back to the default portrait resolution when opened without a server
+    }
+
+    function syncStage() {
+      overlay.style.width = `${config.virtualWidth}px`;
+      overlay.style.height = `${config.virtualHeight}px`;
+      const scale = Math.min(
+        window.innerWidth / config.virtualWidth,
+        window.innerHeight / config.virtualHeight
+      );
+      const x = (window.innerWidth - config.virtualWidth * scale) / 2;
+      const y = (window.innerHeight - config.virtualHeight * scale) / 2;
+      overlay.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+    window.addEventListener('resize', syncStage);
+    syncStage();
+
+    const commandHandlers = new Map();
+    const yesodApi = {
+      config,
+      overlay,
+      on(command, handler) {
+        if (typeof command !== 'string' || typeof handler !== 'function') {
+          return () => { };
+        }
+        let handlers = commandHandlers.get(command);
+        if (!handlers) {
+          handlers = new Set();
+          commandHandlers.set(command, handlers);
+        }
+        handlers.add(handler);
+        return () => handlers.delete(handler);
+      },
+      off(command, handler) {
+        commandHandlers.get(command)?.delete(handler);
+      },
+    };
+    globalThis.Yesod = yesodApi;
+    globalThis.__yesodWebSend = (command, args = '') => {
+      if (typeof command !== 'string' || !command) return;
+      const detail = { command, args: args == null ? '' : String(args) };
+
+      let handled = false;
+      const handlers = commandHandlers.get(command);
+      if (handlers) {
+        for (const handler of Array.from(handlers)) {
+          handled = true;
+          try {
+            handler(detail.args, detail);
+          } catch (err) {
+            console.error(`[Yesod] "${command}" handler failed:`, err);
+          }
+        }
+      }
+
+      if (!handled) {
+        const direct = globalThis[command];
+        if (typeof direct === 'function') {
+          try {
+            direct.call(globalThis, detail.args, detail);
+          } catch (err) {
+            console.error(`[Yesod] "${command}" function failed:`, err);
+          }
+        }
+      }
+
+      window.dispatchEvent(new CustomEvent('yesod:command', { detail }));
+    };
+
+    async function tryFetchOk(url) {
+      try {
+        const response = await fetch(url, { cache: 'no-store' });
+        return response.ok ? response : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function resolveAssetUrl(value, baseUrl) {
+      if (!value) return value;
+      const trimmed = value.trim();
+      if (!trimmed || /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/|#)/i.test(trimmed)) {
+        return value;
+      }
+      try {
+        return new URL(trimmed, baseUrl).href;
+      } catch {
+        return value;
+      }
+    }
+
+    function resolveHtmlAssetUrls(root, baseUrl) {
+      if (!root) return;
+      const rewriteCssUrls = (cssText) =>
+        cssText.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, (match, quote, value) => {
+          const resolved = resolveAssetUrl(value, baseUrl);
+          return resolved === value ? match : `url("${resolved}")`;
+        });
+
+      for (const el of Array.from(root.querySelectorAll('*'))) {
+        for (const attr of ['src', 'href', 'poster', 'xlink:href']) {
+          if (!el.hasAttribute(attr)) continue;
+          const value = el.getAttribute(attr);
+          const resolved = resolveAssetUrl(value, baseUrl);
+          if (resolved !== value) {
+            el.setAttribute(attr, resolved);
+          }
+        }
+        if (el.hasAttribute('style')) {
+          const style = el.getAttribute('style') || '';
+          const rewritten = rewriteCssUrls(style);
+          if (rewritten !== style) {
+            el.setAttribute('style', rewritten);
+          }
+        }
+        if (el.tagName === 'STYLE') {
+          const css = el.textContent || '';
+          const rewritten = rewriteCssUrls(css);
+          if (rewritten !== css) {
+            el.textContent = rewritten;
+          }
+        }
+      }
+    }
+
+    async function loadCustomCss() {
+      const cssUrl = './custom.css';
+      if (!(await tryFetchOk(cssUrl))) return;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `${cssUrl}?v=${Date.now()}`;
+      await new Promise((resolve) => {
+        link.onload = resolve;
+        link.onerror = resolve;
+        document.head.appendChild(link);
+      });
+    }
+
+    async function loadCustomHtml() {
+      const htmlUrl = './custom.html';
+      const response = await tryFetchOk(htmlUrl);
+      if (!response) return;
+      const html = await response.text();
+      if (!html.trim()) return;
+
+      const baseUrl = new URL(htmlUrl, window.location.href).href;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      if (doc.querySelector('script')) {
+        console.warn('[Yesod] Scripts inside custom.html do not execute in the overlay; use custom.js.');
+      }
+      resolveHtmlAssetUrls(doc.head, baseUrl);
+      resolveHtmlAssetUrls(doc.body, baseUrl);
+
+      for (const node of Array.from(doc.head.querySelectorAll('style, link[rel="stylesheet"]'))) {
+        document.head.appendChild(document.importNode(node, true));
+      }
+      const fragment = document.createDocumentFragment();
+      for (const node of Array.from(doc.body.childNodes)) {
+        fragment.appendChild(document.importNode(node, true));
+      }
+      overlay.replaceChildren(fragment);
+    }
+
+    async function loadCustomJs() {
+      const jsUrl = './custom.js';
+      if (!(await tryFetchOk(jsUrl))) return;
+      const script = document.createElement('script');
+      script.src = `${jsUrl}?v=${Date.now()}`;
+      await new Promise((resolve) => {
+        script.onload = resolve;
+        script.onerror = () => {
+          console.error('[Yesod] Failed to load custom.js');
+          resolve();
+        };
+        document.body.appendChild(script);
+      });
+    }
+
+    await loadCustomCss();
+    await loadCustomHtml();
+    await loadCustomJs();
+
+    // optional preview commands ex: preview.html?send=setstate:end&send=updatescore:1234
+    for (const raw of new URLSearchParams(window.location.search).getAll('send')) {
+      const separator = raw.indexOf(':');
+      const command = separator === -1 ? raw : raw.slice(0, separator);
+      const args = separator === -1 ? '' : raw.slice(separator + 1);
+      window.setTimeout(() => globalThis.__yesodWebSend(command, args), 50);
+    }
+  </script>
+</body>
+
+</html>
