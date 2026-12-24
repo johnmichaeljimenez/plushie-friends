@@ -2,7 +2,9 @@
 	DEFVAR spd 3.333333 float
 	DEFVAR px 0 float
 	DEFVAR px_ind 0 int
+	DEFVAR px_outline 0 int
 	DEFVAR next_blob 0 int
+	DEFVAR next_outline 0 int
 	DEFVAR next0 0 int
 	DEFVAR next1 0 int
 	DEFVAR next2 0 int
@@ -21,6 +23,7 @@
 	DEFVAR touch_last_x 0.0 float
 	DEFVAR touch_last_y 0.0 float
 	DEFVAR touch_cancel_dist 150.0 float
+	DEFVAR touch_sensitivity 1.2 float
 
 	CAM 0 289.2 [[camzoom]]
 	BREAK
@@ -43,10 +46,17 @@
 
 	RENDER 0 -12 px_ind 10 "INGAME"
 	EDIT [[px_ind]] "World" true
+	RENDER 0 -12 px_outline 9 "INGAME"
+	EDIT [[px_outline]] "World" true
+	EDIT [[px_outline]] "SpriteID" "white_circle"
 
-	RENDER 880 150 next_blob 10 "INGAME"
+	RENDER 950 150 next_blob 10 "INGAME"
 	EDIT [[next_blob]] "ScaleX" 0.5
 	EDIT [[next_blob]] "ScaleY" 0.5
+	RENDER 950 150 next_outline 9 "INGAME"
+	EDIT [[next_outline]] "SpriteID" "white_circle"
+	EDIT [[next_outline]] "ScaleX" 0.578125
+	EDIT [[next_outline]] "ScaleY" 0.578125
 
 	DEFVAR _score 0 int
 	DEFVAR _size 0 float
@@ -54,6 +64,7 @@
 	DEFVAR _sprite * string
 	$BLOBDATA:GET [[next0]] _score _size _sprite
 	$BLOBDATA:APPLY [[px_ind]] [[_size]] [[_sprite]]
+	$BLOBDATA:APPLYOUTLINE [[px_outline]] [[_size]]
 	SETVAR _radius [[_size]]
 	MUL _radius [[BLOB_RADIUS]]
 	SETVAR pxmin [[rangemin]]
@@ -61,6 +72,7 @@
 	SETVAR pxmax [[rangemax]]
 	SUB pxmax [[_radius]]
 	EDIT [[px_ind]] "Opacity" 0.4
+	EDIT [[px_outline]] "Opacity" 0.4
 	$BLOBDATA:GET [[next1]] _score _size _sprite
 	EDIT [[next_blob]] "SpriteID" [[_sprite]]
 	BREAK
@@ -108,6 +120,7 @@
 		SETVAR _dx [[SYS:MOUSE_X]]
 		SUB _dx [[touch_last_x]]
 		DIV _dx [[camzoom]]
+		MUL _dx [[touch_sensitivity]]
 		ADD px _dx
 		SETVAR touch_last_x [[SYS:MOUSE_X]]
 		JUMP AFTER
@@ -133,14 +146,17 @@
 		SETVAR px [[pxmax]]
 		>PX_MAX_OK
 		EDIT [[px_ind]] "X" [[px]]
+		EDIT [[px_outline]] "X" [[px]]
 
 		JUMPLE [[cooldown]] 0 POINTER_OPAQUE
 		EDIT [[px_ind]] "Opacity" 0.4
+		EDIT [[px_outline]] "Opacity" 0.4
 
 		JUMP POINTER_OPACITY_DONE
 
 		>POINTER_OPAQUE
 			EDIT [[px_ind]] "Opacity" 1
+			EDIT [[px_outline]] "Opacity" 1
 
 		>POINTER_OPACITY_DONE
 			$BLOB:UPDATE
@@ -164,6 +180,7 @@
 		DEFVAR _sprite * string
 		$BLOBDATA:GET [[next0]] _score _size _sprite
 		$BLOBDATA:APPLY [[px_ind]] [[_size]] [[_sprite]]
+		$BLOBDATA:APPLYOUTLINE [[px_outline]] [[_size]]
 		SETVAR _radius [[_size]]
 		MUL _radius [[BLOB_RADIUS]]
 		SETVAR pxmin [[rangemin]]
