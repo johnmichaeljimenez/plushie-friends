@@ -10,10 +10,10 @@
 	JUMPLT [[_i]] BLOBDATAcount NORMAL_MERGE
 	JUMPGT [[_i]] BLOBDATAcount AFTER
 
-	#secret: two whales merge back into a chick and grant twice the whale score
+	#secret: two whales merge back into a frog and grant twice the whale score
 	$BLOBDATA:GET <index> _score _newScale _newSprite
 	MUL _score 2
-	SETVAR _i 1
+	SETVAR _i 0
 	$BLOBDATA:GET [[_i]] _ignoredScore _newScale _newSprite
 	JUMP APPLY_MERGE
 
