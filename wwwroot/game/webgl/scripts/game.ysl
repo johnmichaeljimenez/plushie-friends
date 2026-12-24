@@ -71,8 +71,7 @@
 	ADD pxmin [[_radius]]
 	SETVAR pxmax [[rangemax]]
 	SUB pxmax [[_radius]]
-	EDIT [[px_ind]] "Opacity" 0.4
-	EDIT [[px_outline]] "Opacity" 0.4
+	$ON:DROP
 	$BLOBDATA:GET [[next1]] _score _size _sprite
 	EDIT [[next_blob]] "SpriteID" [[_sprite]]
 	BREAK
@@ -148,25 +147,15 @@
 		EDIT [[px_ind]] "X" [[px]]
 		EDIT [[px_outline]] "X" [[px]]
 
-		JUMPLE [[cooldown]] 0 POINTER_OPAQUE
-		EDIT [[px_ind]] "Opacity" 0.4
-		EDIT [[px_outline]] "Opacity" 0.4
-
-		JUMP POINTER_OPACITY_DONE
-
-		>POINTER_OPAQUE
-			EDIT [[px_ind]] "Opacity" 1
-			EDIT [[px_outline]] "Opacity" 1
-
-		>POINTER_OPACITY_DONE
-			$BLOB:UPDATE
-			$BLOB:POSTUPDATE
-			BLOBOVERFLOW -5 game_over
+		$BLOB:UPDATE
+		$BLOB:POSTUPDATE
+		BLOBOVERFLOW -5 game_over
 		BREAK
 
 	>SPAWN
 		JUMPGT [[cooldown]] 0 AFTER
 		SETVAR cooldown 1
+		$ON:DROP
 		$STATS:RESETCOMBO
 		$BLOB:SPAWN [[px]] 0 [[next0]]
 

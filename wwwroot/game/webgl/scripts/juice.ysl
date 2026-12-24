@@ -1,0 +1,31 @@
+@_INIT
+	DEFVAR fx 0 int
+	RENDER 0 0 fx 100 "FX"
+	EDIT [[fx]] "World" true
+	SHOW false "FX"
+	BREAK
+
+@ON:DROP
+	TWEEN [[px_ind]] "Opacity" 1 0.1 false 1 "BELL" "px_ind1"
+	TWEEN [[px_outline]] "Opacity" 1 0.1 false 1 "BELL" "px_ind2"
+	BREAK
+
+@ON:MERGE <x> <y>
+	PLAYSOUND "pop" 0.8
+
+	SHOW true "FX"
+	EDIT [[fx]] "X" <x>
+	EDIT [[fx]] "Y" <y>
+	EDIT [[fx]] "SpriteID" "white_circle"
+	EDIT [[fx]] "ScaleX" 0.4
+	EDIT [[fx]] "ScaleY" 0.4
+
+	TWEEN [[fx]] "Opacity" 0.5 0 false 0.2 "QUAD" "fx1"
+
+	#relative scaling outward
+	TWEEN [[fx]] "ScaleX" 0 1 true 0.2 "QUAD" "fx2"
+	TWEEN [[fx]] "ScaleY" 0 1 true 0.2 "QUAD" "fx3"
+
+	WAIT 0.4
+	SHOW false "FX"
+	BREAK
