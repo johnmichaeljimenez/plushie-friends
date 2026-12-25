@@ -142,9 +142,17 @@
   }
 
   setMusicMutedUi(false);
+
+  musicToggle?.addEventListener('keydown', (event) => {
+    if (event.code === 'Space' || event.key === ' ') {
+      event.preventDefault();
+    }
+  });
+
   musicToggle?.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
+    event.currentTarget.blur();
     const nextMuted = !musicMuted;
     if (globalThis.Yesod?.call?.('MUTEBGM', nextMuted ? 'true' : 'false')) {
       setMusicMutedUi(nextMuted);
