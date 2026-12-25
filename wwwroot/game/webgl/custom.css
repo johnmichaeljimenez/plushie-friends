@@ -363,6 +363,45 @@ body.preview .preview-bg {
   text-align: center;
 }
 
+.score-pop {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: score-pop 0.55s cubic-bezier(0.2, 1.25, 0.4, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes score-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, -65%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -170%) scale(0.96);
+  }
+}
+
+@keyframes score-pop-reduced {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  70% {
+    opacity: 1;
+  }
+}
+
 .splash-author {
   position: absolute;
   bottom: 55px;
@@ -571,6 +610,10 @@ body.preview .preview-bg {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .score-pop {
+    animation-name: score-pop-reduced;
+  }
+
   .end-hint .pf-text,
   .screen.active .splash-author,
   .screen.active .splash-start,

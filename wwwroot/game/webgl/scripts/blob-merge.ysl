@@ -39,6 +39,10 @@
 		DEFVAR _mergeX 0.0 float
 		DEFVAR _mergeY 0.0 float
 		GETRENDERPOS <r1> _mergeX _mergeY
+		DEFVAR _screenX 0.0 float
+		DEFVAR _screenY 0.0 float
+		WORLDTOSCREEN [[_mergeX]] [[_mergeY]] _screenX _screenY
+		WEBSEND "mergescore" "[[_score]] [[_screenX]] [[_screenY]]"
 		$ON:MERGE [[_mergeX]] [[_mergeY]]
 
 	>AFTER

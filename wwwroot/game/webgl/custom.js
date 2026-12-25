@@ -55,6 +55,9 @@
   const setState = (next) => {
     state = next || '';
     if (state === 'ingame') resetProgressionLocks();
+    if (state !== 'ingame') {
+      document.querySelectorAll('.score-pop').forEach((el) => el.remove());
+    }
     for (const [name, el] of Object.entries(screens)) {
       if (el) el.classList.toggle('active', name === state);
     }
@@ -148,7 +151,30 @@
     }
   });
 
+  const showMergeScore = (rawArgs) => {
+    const [scoreRaw, xRaw, yRaw] = String(rawArgs || '').trim().split(/\s+/);
+    const score = Number.parseInt(scoreRaw, 10);
+    const x = Number.parseFloat(xRaw);
+    const y = Number.parseFloat(yRaw);
+    if (!Number.isFinite(score) || !Number.isFinite(x) || !Number.isFinite(y)) return;
+
+    const config = globalThis.Yesod?.config;
+    const virtualWidth = config?.virtualWidth || 1080;
+    const clX = Math.min(Math.max(x, 170), virtualWidth - 170);
+    const clY = Math.min(Math.max(y, 560), 1700);
+
+    const pop = document.createElement('div');
+    pop.className = 'score-pop pf-text pf-text--number pf-text--lg';
+    pop.textContent = `+${score}`;
+    pop.dataset.text = pop.textContent;
+    pop.style.left = `${clX}px`;
+    pop.style.top = `${clY}px`;
+    pop.addEventListener('animationend', () => pop.remove(), { once: true });
+    (screens.ingame || document.body).appendChild(pop);
+  };
+
   Yesod.on('unlockblob', unlockBlob);
+  Yesod.on('mergescore', showMergeScore);
   Yesod.on('setstate', setState);
   Yesod.on('updatescore', (args) => setStat('score', args));
   Yesod.on('updatetopscore', (args) => setStat('topscore', args));
