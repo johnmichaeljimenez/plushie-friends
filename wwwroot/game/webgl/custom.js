@@ -54,6 +54,7 @@
   let state = 'loading';
   const setState = (next) => {
     state = next || '';
+    if (state === 'ingame') resetProgressionLocks();
     for (const [name, el] of Object.entries(screens)) {
       if (el) el.classList.toggle('active', name === state);
     }
@@ -98,27 +99,54 @@
 
   for (const name of Object.keys(statEls)) setStat(name, '0');
 
-  // Spawnable blobs (frog through cow) are always available; higher tiers unlock
-  // once they exist during this browser session.
   const progressionSteps = Array.from(document.querySelectorAll('.blob-step[data-blob]'));
   let latestUnlockedBlob = 4;
 
-  const refreshProgressionLocks = () => {
+  function refreshProgressionLocks() {
     for (const el of progressionSteps) {
       const index = Number.parseInt(el.dataset.blob || '', 10);
       if (!Number.isNaN(index)) {
         el.classList.toggle('locked', index > latestUnlockedBlob);
       }
     }
-  };
-  refreshProgressionLocks();
+  }
 
-  const unlockBlob = (raw) => {
+  function resetProgressionLocks() {
+    latestUnlockedBlob = 4;
+    refreshProgressionLocks();
+  }
+
+  function unlockBlob(raw) {
     const index = Number.parseInt(raw, 10);
     if (Number.isNaN(index) || index <= latestUnlockedBlob) return;
     latestUnlockedBlob = index;
     refreshProgressionLocks();
-  };
+  }
+
+  refreshProgressionLocks();
+
+  const musicToggle = document.getElementById('music-toggle');
+  let musicMuted = false;
+
+  function setMusicMutedUi(muted) {
+    musicMuted = muted;
+    if (!musicToggle) return;
+    musicToggle.classList.toggle('muted', muted);
+    musicToggle.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    const label = muted ? 'Unmute music' : 'Mute music';
+    musicToggle.setAttribute('aria-label', label);
+    musicToggle.title = label;
+  }
+
+  setMusicMutedUi(false);
+  musicToggle?.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const nextMuted = !musicMuted;
+    if (globalThis.Yesod?.call?.('MUTEBGM', nextMuted ? 'true' : 'false')) {
+      setMusicMutedUi(nextMuted);
+    }
+  });
 
   Yesod.on('unlockblob', unlockBlob);
   Yesod.on('setstate', setState);

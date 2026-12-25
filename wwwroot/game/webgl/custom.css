@@ -148,6 +148,65 @@ body.preview .preview-bg {
   box-shadow: 0 8px 22px rgba(80, 45, 15, 0.08);
 }
 
+.music-toggle {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  padding: 0;
+  border-radius: 50%;
+  color: #8d2e00;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.music-toggle:hover {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.music-toggle:active {
+  transform: scale(0.92);
+}
+
+.music-toggle:focus-visible {
+  outline: 4px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 3px;
+}
+
+.music-icon {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+.music-icon--off,
+.music-toggle.muted .music-icon--on {
+  display: none;
+}
+
+.music-toggle.muted .music-icon--off {
+  display: block;
+}
+
+.music-icon-fill {
+  fill: currentColor;
+}
+
+.music-icon-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 #ingame,
 #end {
   padding: 0;
@@ -525,5 +584,9 @@ body.preview .preview-bg {
   .screen.active .end-hint,
   .pf-text--number.stat-bump {
     animation: none;
+  }
+
+  .music-toggle {
+    transition: none;
   }
 }
