@@ -231,10 +231,18 @@ public class BlobsManager
         if (bodyA == null || bodyB == null)
             return false;
 
+        var rOld = a.Radius;
+        var rNew = newRadius > 0f ? newRadius : a.Radius;
+        var inertiaRatio = MathF.Pow(rOld / rNew, 4);
+
         var newPosition = (a.Position + b.Position) * 0.5f;
         var newVelocity = (a.Velocity + b.Velocity) * 0.5f;
-        var newAngle = (a.Angle + b.Angle) * 0.5f;
-        var newAngularVelocity = (a.AngularVelocity + b.AngularVelocity) * 0.5f;
+        var newAngle = a.Angle;
+
+        //now it's more predictable and the blobs have more "torque" that they can climb up slightly higher larger blobs or make them spin to direction i want them to go by using only offset where to merge.
+        //because i am not aiming for realism, but control and predictability so i can reverse a trash game
+        //x2 is used since new blobs have way more greater radius
+        var newAngularVelocity = (a.AngularVelocity + b.AngularVelocity) * inertiaRatio * 2;
 
         _world.Remove(bodyB);
         _bodyToBlob.Remove(bodyB);
