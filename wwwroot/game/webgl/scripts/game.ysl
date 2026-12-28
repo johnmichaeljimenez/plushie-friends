@@ -40,9 +40,10 @@
 	SETVAR cooldown 1
 	SETVAR touch_active false
 
-	RANDVAR next0 0 4
-	RANDVAR next1 0 4
-	RANDVAR next2 0 4
+	$SHUFFLEBAG:RESET
+	$SHUFFLEBAG:NEXT next0
+	$SHUFFLEBAG:NEXT next1
+	$SHUFFLEBAG:NEXT next2
 
 	RENDER 0 -12 px_ind 10 "INGAME"
 	EDIT [[px_ind]] "World" true
@@ -161,7 +162,7 @@
 
 		SETVAR next0 [[next1]]
 		SETVAR next1 [[next2]]
-		RANDVAR next2 0 4
+		$SHUFFLEBAG:NEXT next2
 
 		DEFVAR _score 0 int
 		DEFVAR _size 0 float
