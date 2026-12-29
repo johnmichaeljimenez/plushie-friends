@@ -156,6 +156,7 @@
 	>SPAWN
 		JUMPGT [[cooldown]] 0 AFTER
 		SETVAR cooldown 1
+		$STATS:ONDROP
 		$ON:DROP
 		$STATS:RESETCOMBO
 		$BLOB:SPAWN [[px]] 0 [[next0]]

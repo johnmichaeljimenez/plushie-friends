@@ -6,15 +6,68 @@
 	DEFVAR maxcombo 0 int
 	DEFVAR topcombo 0 int
 
+	DEFVAR playcount 0 int
+	DEFVAR dropped 0 int
+	DEFVAR reached5k 0 int
+	DEFVAR reached10k 0 int
+	DEFVAR score5k 0 int
+	DEFVAR score10k 0 int
+
+	DEFVAR mergedfrog 0 int
+	DEFVAR mergedchick 0 int
+	DEFVAR mergedpenguin 0 int
+	DEFVAR mergedpig 0 int
+	DEFVAR mergedcow 0 int
+	DEFVAR mergedbuffalo 0 int
+	DEFVAR mergedcrocodile 0 int
+	DEFVAR mergedgorilla 0 int
+	DEFVAR mergedhippo 0 int
+	DEFVAR mergedwalrus 0 int
+	DEFVAR mergedwhale 0 int
+
 	REGSAVEVAR "game" topscore
 	REGSAVEVAR "game" topcombo
+	REGSAVEVAR "game" playcount
+	REGSAVEVAR "game" score5k
+	REGSAVEVAR "game" score10k
+	REGSAVEVAR "game" mergedfrog
+	REGSAVEVAR "game" mergedchick
+	REGSAVEVAR "game" mergedpenguin
+	REGSAVEVAR "game" mergedpig
+	REGSAVEVAR "game" mergedcow
+	REGSAVEVAR "game" mergedbuffalo
+	REGSAVEVAR "game" mergedcrocodile
+	REGSAVEVAR "game" mergedgorilla
+	REGSAVEVAR "game" mergedhippo
+	REGSAVEVAR "game" mergedwalrus
+	REGSAVEVAR "game" mergedwhale
 
 @STATS:ADDSCORE <amt>
+	DEFVAR _scoreDirty 0 int
 	ADD score <amt>
-	JUMPLT [[score]] [[topscore]] ENDSCORE
 
-	SETVAR topscore [[score]]
-	SAVEDATA "game" "save"
+	JUMPLT [[score]] 5000 SCORE_CHECK10K
+	JUMPGE [[reached5k]] 1 SCORE_CHECK10K
+	SETVAR reached5k 1
+	ADD score5k 1
+	SETVAR _scoreDirty 1
+
+	>SCORE_CHECK10K
+		JUMPLT [[score]] 10000 SCORE_CHECKTOP
+		JUMPGE [[reached10k]] 1 SCORE_CHECKTOP
+		SETVAR reached10k 1
+		ADD score10k 1
+		SETVAR _scoreDirty 1
+
+	>SCORE_CHECKTOP
+		JUMPLT [[score]] [[topscore]] SCORE_SAVE
+		SETVAR topscore [[score]]
+		SETVAR _scoreDirty 1
+
+	>SCORE_SAVE
+		JUMPLE [[_scoreDirty]] 0 ENDSCORE
+		SAVEDATA "game" "save"
+
 	>ENDSCORE
 		WEBSEND "updatescore" "[[score]]"
 		WEBSEND "updatetopscore" "[[topscore]]"
@@ -34,7 +87,68 @@
 		WEBSEND "updatemaxcombo" "[[maxcombo]]"
 		WEBSEND "updatetopcombo" "[[topcombo]]"
 		BREAK
-	
+
+@STATS:ONDROP
+	JUMPGE [[dropped]] 1 ENDDROP
+	SETVAR dropped 1
+	ADD playcount 1
+	SAVEDATA "game" "save"
+	>ENDDROP
+		BREAK
+
+@STATS:ONMERGE <index>
+	JUMPEQ <index> 0 MERGED_FROG
+	JUMPEQ <index> 1 MERGED_CHICK
+	JUMPEQ <index> 2 MERGED_PENGUIN
+	JUMPEQ <index> 3 MERGED_PIG
+	JUMPEQ <index> 4 MERGED_COW
+	JUMPEQ <index> 5 MERGED_BUFFALO
+	JUMPEQ <index> 6 MERGED_CROCODILE
+	JUMPEQ <index> 7 MERGED_GORILLA
+	JUMPEQ <index> 8 MERGED_HIPPO
+	JUMPEQ <index> 9 MERGED_WALRUS
+	JUMPEQ <index> 10 MERGED_WHALE
+	JUMP MERGED_DONE
+
+	>MERGED_FROG
+		ADD mergedfrog 1
+		JUMP MERGED_SAVE
+	>MERGED_CHICK
+		ADD mergedchick 1
+		JUMP MERGED_SAVE
+	>MERGED_PENGUIN
+		ADD mergedpenguin 1
+		JUMP MERGED_SAVE
+	>MERGED_PIG
+		ADD mergedpig 1
+		JUMP MERGED_SAVE
+	>MERGED_COW
+		ADD mergedcow 1
+		JUMP MERGED_SAVE
+	>MERGED_BUFFALO
+		ADD mergedbuffalo 1
+		JUMP MERGED_SAVE
+	>MERGED_CROCODILE
+		ADD mergedcrocodile 1
+		JUMP MERGED_SAVE
+	>MERGED_GORILLA
+		ADD mergedgorilla 1
+		JUMP MERGED_SAVE
+	>MERGED_HIPPO
+		ADD mergedhippo 1
+		JUMP MERGED_SAVE
+	>MERGED_WALRUS
+		ADD mergedwalrus 1
+		JUMP MERGED_SAVE
+	>MERGED_WHALE
+		ADD mergedwhale 1
+
+	>MERGED_SAVE
+		SAVEDATA "game" "save"
+
+	>MERGED_DONE
+		BREAK
+
 @STATS:RESETCOMBO
 	SETVAR combo 0
 	WEBSEND "updatecombo" "[[combo]]"
@@ -44,6 +158,9 @@
 	SETVAR score 0
 	SETVAR combo 0
 	SETVAR maxcombo 0
+	SETVAR dropped 0
+	SETVAR reached5k 0
+	SETVAR reached10k 0
 
 	LOADDATA "game" "save"
 	WEBSEND "updatescore" "[[score]]"

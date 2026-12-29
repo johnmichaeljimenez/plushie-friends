@@ -22,6 +22,7 @@
 
 	>APPLY_MERGE
 		WEBSEND "unlockblob" "[[_i]]"
+		$STATS:ONMERGE <index>
 
 		#score = score + (add * (combo + 1)) in the original lua source
 		DEFVAR _cc [[combo]] int
