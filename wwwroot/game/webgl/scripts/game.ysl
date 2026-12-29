@@ -23,7 +23,7 @@
 	DEFVAR touch_last_x 0.0 float
 	DEFVAR touch_last_y 0.0 float
 	DEFVAR touch_cancel_dist 150.0 float
-	DEFVAR touch_sensitivity 1.2 float
+	DEFVAR touch_sensitivity 1.5 float
 
 	CAM 0 289.2 [[camzoom]]
 	BREAK
