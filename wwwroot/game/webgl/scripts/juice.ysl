@@ -1,4 +1,6 @@
 @_INIT
+	DEFVAR HITSTOP 0.2 float
+
 	DEFVAR fx 0 int
 	RENDER 0 0 fx 100 "FX"
 	EDIT [[fx]] "World" true
@@ -31,6 +33,6 @@
 	TWEEN [[fx]] "ScaleX" 0 1 true 0.2 "QUAD" "fx2"
 	TWEEN [[fx]] "ScaleY" 0 1 true 0.2 "QUAD" "fx3"
 
-	WAIT 0.4
+	WAIT [[HITSTOP]]
 	SHOW false "FX"
 	BREAK
