@@ -11,6 +11,7 @@
 
   <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">
     <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
+    <YesodScriptRaylibWebVfsExclude>$(MSBuildProjectDirectory)\wwwroot\game\webgl\assets\BGM.ogg</YesodScriptRaylibWebVfsExclude>
   </PropertyGroup>
 
   <ItemGroup>

@@ -129,6 +129,8 @@
   refreshProgressionLocks();
 
   const musicToggle = document.getElementById('music-toggle');
+  const bgmAudio = document.getElementById('bgm');
+  const BGM_VOLUME = 0.6;
   let musicMuted = false;
 
   function setMusicMutedUi(muted) {
@@ -139,6 +141,43 @@
     const label = muted ? 'Unmute music' : 'Mute music';
     musicToggle.setAttribute('aria-label', label);
     musicToggle.title = label;
+  }
+
+  function tryPlayBgm() {
+    if (!bgmAudio) return;
+    bgmAudio.loop = true;
+    bgmAudio.volume = BGM_VOLUME;
+    bgmAudio.muted = musicMuted;
+    const playPromise = bgmAudio.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {});
+    }
+  }
+
+  function removeBgmUnlockListeners() {
+    window.removeEventListener('pointerdown', unlockBgm, true);
+    window.removeEventListener('keydown', unlockBgm, true);
+    window.removeEventListener('touchstart', unlockBgm, true);
+  }
+
+  function unlockBgm() {
+    if (!bgmAudio) {
+      removeBgmUnlockListeners();
+      return;
+    }
+    if (bgmAudio.paused) tryPlayBgm();
+    if (!bgmAudio.paused) removeBgmUnlockListeners();
+  }
+
+  if (bgmAudio) {
+    bgmAudio.loop = true;
+    bgmAudio.volume = BGM_VOLUME;
+    bgmAudio.muted = false;
+    bgmAudio.addEventListener('playing', removeBgmUnlockListeners, { once: true });
+    window.addEventListener('pointerdown', unlockBgm, { capture: true, passive: true });
+    window.addEventListener('keydown', unlockBgm, { capture: true });
+    window.addEventListener('touchstart', unlockBgm, { capture: true, passive: true });
+    tryPlayBgm();
   }
 
   setMusicMutedUi(false);
@@ -154,8 +193,10 @@
     event.stopPropagation();
     event.currentTarget.blur();
     const nextMuted = !musicMuted;
-    if (globalThis.Yesod?.call?.('MUTEBGM', nextMuted ? 'true' : 'false')) {
-      setMusicMutedUi(nextMuted);
+    setMusicMutedUi(nextMuted);
+    if (bgmAudio) {
+      bgmAudio.muted = nextMuted;
+      if (bgmAudio.paused) tryPlayBgm();
     }
   });
 

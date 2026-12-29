@@ -148,6 +148,10 @@ body.preview .preview-bg {
   box-shadow: 0 8px 22px rgba(80, 45, 15, 0.08);
 }
 
+.bgm-audio {
+  display: none;
+}
+
 .music-toggle {
   position: absolute;
   top: 40px;
