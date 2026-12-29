@@ -132,6 +132,7 @@
   const bgmAudio = document.getElementById('bgm');
   const BGM_VOLUME = 0.6;
   let musicMuted = false;
+  let bgmReady = false;
 
   function setMusicMutedUi(muted) {
     musicMuted = muted;
@@ -161,12 +162,15 @@
   }
 
   function unlockBgm() {
-    if (!bgmAudio) {
-      removeBgmUnlockListeners();
-      return;
-    }
+    if (!bgmAudio || !bgmReady) return;
     if (bgmAudio.paused) tryPlayBgm();
     if (!bgmAudio.paused) removeBgmUnlockListeners();
+  }
+
+  function startBgmAfterLoading() {
+    if (!bgmAudio || bgmReady) return;
+    bgmReady = true;
+    tryPlayBgm();
   }
 
   if (bgmAudio) {
@@ -177,7 +181,13 @@
     window.addEventListener('pointerdown', unlockBgm, { capture: true, passive: true });
     window.addEventListener('keydown', unlockBgm, { capture: true });
     window.addEventListener('touchstart', unlockBgm, { capture: true, passive: true });
-    tryPlayBgm();
+  }
+
+  const loadingOverlay = document.getElementById('loading');
+  if (!loadingOverlay || loadingOverlay.hidden) {
+    startBgmAfterLoading();
+  } else {
+    window.addEventListener('yesod:ready', startBgmAfterLoading, { once: true });
   }
 
   setMusicMutedUi(false);
@@ -196,7 +206,7 @@
     setMusicMutedUi(nextMuted);
     if (bgmAudio) {
       bgmAudio.muted = nextMuted;
-      if (bgmAudio.paused) tryPlayBgm();
+      if (bgmReady && bgmAudio.paused) tryPlayBgm();
     }
   });
 
