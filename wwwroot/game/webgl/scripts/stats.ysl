@@ -93,6 +93,7 @@
 	SETVAR dropped 1
 	ADD playcount 1
 	SAVEDATA "game" "save"
+	WEBSEND "firstdrop" ""
 	>ENDDROP
 		BREAK
 

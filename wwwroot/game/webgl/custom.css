@@ -211,8 +211,11 @@ body.preview .preview-bg {
   stroke-linejoin: round;
 }
 
+.ingame-bottom [hidden] {
+  display: none !important;
+}
+
 .shake-control {
-  margin-top: auto;
   display: flex;
   justify-content: center;
   align-items: center;

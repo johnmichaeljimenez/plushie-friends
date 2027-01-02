@@ -50,11 +50,28 @@
     ingame: document.getElementById('ingame'),
     end: document.getElementById('end'),
   };
+  const instructionEl = document.querySelector('.ingame-instruction');
+  const shakeControlEl = document.querySelector('.shake-control');
+
+  function showDropHint() {
+    if (instructionEl) instructionEl.hidden = false;
+    if (shakeControlEl) shakeControlEl.hidden = true;
+  }
+
+  function showShakeControl() {
+    if (instructionEl) instructionEl.hidden = true;
+    if (shakeControlEl) shakeControlEl.hidden = false;
+  }
+
+  showDropHint();
 
   let state = 'loading';
   const setState = (next) => {
     state = next || '';
-    if (state === 'ingame') resetProgressionLocks();
+    if (state === 'ingame') {
+      resetProgressionLocks();
+      showDropHint();
+    }
     if (state !== 'ingame') {
       document.querySelectorAll('.score-pop').forEach((el) => el.remove());
     }
@@ -252,8 +269,10 @@
       shakeToggle.disabled = !available;
 
       let progress = 0;
-      if (!available && shakeCharges > 0) {
-        progress = Math.min(1, Math.max(0, remainingDrops / total));
+      if (shakeCharges > 0) {
+        progress = available
+          ? 1
+          : Math.min(1, Math.max(0, (total - remainingDrops) / total));
       }
       shakeToggle.style.setProperty('--shake-progress', `${Math.round(progress * 100)}%`);
 
@@ -326,6 +345,7 @@
     globalThis.Yesod?.call?.('SHAKE:USE', '');
   });
 
+  Yesod.on('firstdrop', showShakeControl);
   Yesod.on('shakedata', setShakeData);
   Yesod.on('shakefx', playShakeFx);
   Yesod.on('unlockblob', unlockBlob);
