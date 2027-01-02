@@ -101,3 +101,21 @@ public class BlobOverflow : PFCommand
         variable.Value = PFVM.BlobsManager.HasBlobAbove(y);
     }
 }
+
+public class ShakeBox : PFCommand
+{
+    [CommandParameter] private string outVar = "";
+
+    public override void OnEnter()
+    {
+        base.OnEnter();
+        var shook = PFVM.BlobsManager.ShakeBox();
+
+        if (!string.IsNullOrEmpty(outVar))
+        {
+            var variable = VM.GetVar(outVar, Instruction)
+                ?? throw new InvalidOperationException($"Var '{outVar}' not found.");
+            variable.Value = shook;
+        }
+    }
+}

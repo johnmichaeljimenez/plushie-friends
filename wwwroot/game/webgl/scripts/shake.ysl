@@ -1,0 +1,39 @@
+@_INIT
+	DEFVAR SHAKE_MAX_CHARGES 999 int
+	DEFVAR SHAKE_COOLDOWN_DROPS 3 int
+	DEFVAR shake_charges 0 int
+	DEFVAR shake_cooldown 0 int
+	BREAK
+
+@SHAKE:RESET
+	SETVAR shake_charges [[SHAKE_MAX_CHARGES]]
+	SETVAR shake_cooldown [[SHAKE_COOLDOWN_DROPS]]
+	WEBSEND "shakedata" "[[shake_charges]] [[shake_cooldown]] [[SHAKE_COOLDOWN_DROPS]]"
+	BREAK
+
+@SHAKE:ONDROP
+	JUMPLE [[shake_cooldown]] 0 SHAKE_DROP_DONE
+	SUB shake_cooldown 1
+	WEBSEND "shakedata" "[[shake_charges]] [[shake_cooldown]] [[SHAKE_COOLDOWN_DROPS]]"
+	>SHAKE_DROP_DONE
+		BREAK
+
+@SHAKE:USE
+	JUMPLE [[shake_charges]] 0 SHAKE_USE_DONE
+	JUMPGT [[shake_cooldown]] 0 SHAKE_USE_DONE
+
+	TWEENCAM "X" 0 3 false 0.5 "SHAKE"
+
+	DEFVAR _shook false bool
+	SHAKEBOX _shook
+	JUMPIF _shook SHAKE_USE_APPLY
+	JUMP SHAKE_USE_DONE
+
+	>SHAKE_USE_APPLY
+		SUB shake_charges 1
+		SETVAR shake_cooldown [[SHAKE_COOLDOWN_DROPS]]
+		WEBSEND "shakedata" "[[shake_charges]] [[shake_cooldown]] [[SHAKE_COOLDOWN_DROPS]]"
+		WEBSEND "shakefx" ""
+
+	>SHAKE_USE_DONE
+		BREAK

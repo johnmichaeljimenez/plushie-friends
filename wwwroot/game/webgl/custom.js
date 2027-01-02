@@ -232,6 +232,102 @@
     (screens.ingame || document.body).appendChild(pop);
   };
 
+  const shakeToggle = document.getElementById('shake-toggle');
+  const shakeLabelEl = document.getElementById('shake-label');
+  const shakeChargesEl = document.getElementById('shake-charges');
+  const canvasEl = document.getElementById('canvas');
+  let shakeCharges = 0;
+  let shakeCooldown = 0;
+  let shakeCooldownTotal = 10;
+
+  function updateShakeUi() {
+    const total = Math.max(1, shakeCooldownTotal);
+    const available = shakeCharges > 0 && shakeCooldown <= 0;
+    const remainingDrops = Math.max(0, shakeCooldown);
+
+    if (shakeToggle) {
+      shakeToggle.classList.toggle('ready', available);
+      shakeToggle.classList.toggle('cooldown', shakeCharges > 0 && remainingDrops > 0);
+      shakeToggle.classList.toggle('empty', shakeCharges <= 0);
+      shakeToggle.disabled = !available;
+
+      let progress = 0;
+      if (!available && shakeCharges > 0) {
+        progress = Math.min(1, Math.max(0, remainingDrops / total));
+      }
+      shakeToggle.style.setProperty('--shake-progress', `${Math.round(progress * 100)}%`);
+
+      let label = 'Shake box';
+      if (shakeCharges <= 0) {
+        label = 'No shake charges left';
+      } else if (remainingDrops > 0) {
+        label = `Shake box available in ${remainingDrops} ${remainingDrops === 1 ? 'drop' : 'drops'}`;
+      } else {
+        label = 'Shake box ready';
+      }
+      shakeToggle.setAttribute('aria-label', label);
+      shakeToggle.title = label;
+    }
+
+    if (shakeLabelEl) {
+      if (shakeCharges <= 0) {
+        shakeLabelEl.textContent = 'NO SHAKES LEFT';
+      } else if (remainingDrops > 0) {
+        shakeLabelEl.textContent = `${remainingDrops} ${remainingDrops === 1 ? 'drop' : 'drops'} before shake`;
+      } else {
+        shakeLabelEl.textContent = 'SHAKE BOX!';
+      }
+    }
+
+    if (shakeChargesEl) {
+      shakeChargesEl.textContent = `Shakes left: ${shakeCharges}`;
+    }
+  }
+
+  function setShakeData(rawArgs) {
+    const [chargesRaw, cooldownRaw, totalRaw] = String(rawArgs || '')
+      .trim()
+      .split(/\s+/);
+    const charges = Number.parseInt(chargesRaw, 10);
+    const cooldown = Number.parseInt(cooldownRaw, 10);
+    const total = Number.parseInt(totalRaw, 10);
+    if (Number.isFinite(charges)) shakeCharges = charges;
+    if (Number.isFinite(cooldown)) shakeCooldown = cooldown;
+    if (Number.isFinite(total) && total > 0) shakeCooldownTotal = total;
+    updateShakeUi();
+  }
+
+  function playShakeFx() {
+    if (!canvasEl) return;
+    canvasEl.classList.remove('box-shaking');
+    void canvasEl.offsetWidth;
+    canvasEl.classList.add('box-shaking');
+  }
+
+  canvasEl?.addEventListener('animationend', (event) => {
+    if (event.animationName === 'box-shake') {
+      canvasEl.classList.remove('box-shaking');
+    }
+  });
+
+  updateShakeUi();
+
+  shakeToggle?.addEventListener('keydown', (event) => {
+    if (event.code === 'Space' || event.key === ' ') {
+      event.preventDefault();
+    }
+  });
+
+  shakeToggle?.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.blur();
+    if (shakeCharges <= 0 || shakeCooldown > 0) return;
+    globalThis.Yesod?.call?.('SHAKE:USE', '');
+  });
+
+  Yesod.on('shakedata', setShakeData);
+  Yesod.on('shakefx', playShakeFx);
   Yesod.on('unlockblob', unlockBlob);
   Yesod.on('mergescore', showMergeScore);
   Yesod.on('setstate', setState);

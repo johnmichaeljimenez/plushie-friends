@@ -35,6 +35,7 @@
 
 	$STATS:RESET
 	WEBSEND "setstate" "ingame"
+	$SHAKE:RESET
 	$BLOB:RESET
 	SETVAR px 0
 	SETVAR cooldown 1
@@ -157,6 +158,7 @@
 		JUMPGT [[cooldown]] 0 AFTER
 		SETVAR cooldown 1
 		$STATS:ONDROP
+		$SHAKE:ONDROP
 		$ON:DROP
 		$STATS:RESETCOMBO
 		$BLOB:SPAWN [[px]] 0 [[next0]]

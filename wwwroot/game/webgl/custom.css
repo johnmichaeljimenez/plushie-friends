@@ -211,6 +211,138 @@ body.preview .preview-bg {
   stroke-linejoin: round;
 }
 
+.shake-control {
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.shake-toggle {
+  --shake-progress: 0%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 740px;
+  max-width: 100%;
+  height: 128px;
+  padding: 0 40px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(88, 48, 22, 0.78);
+  box-shadow: 0 8px 22px rgba(80, 45, 15, 0.16);
+  color: #fff7e0;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.shake-progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--shake-progress, 0%);
+  height: 100%;
+  background: linear-gradient(180deg, #e8a648 0%, #c9783e 100%);
+  opacity: 0.68;
+  pointer-events: none;
+  transition: width 0.18s ease, opacity 0.2s ease;
+}
+
+.shake-label {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-family: "InFormal", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-align: center;
+  white-space: nowrap;
+  color: #fff9e8;
+  -webkit-text-stroke: 2px #6e2b00;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 #6e2b00, 0 5px 8px rgba(60, 25, 5, 0.28);
+}
+
+.shake-toggle:not(:disabled):hover {
+  filter: brightness(1.06);
+}
+
+.shake-toggle:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.shake-toggle:focus-visible {
+  outline: 4px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 4px;
+}
+
+.shake-toggle:disabled {
+  cursor: default;
+}
+
+.shake-toggle.cooldown {
+  background: rgba(65, 35, 16, 0.82);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.shake-toggle.cooldown .shake-label {
+  color: #fff1d4;
+}
+
+.shake-toggle.ready {
+  background: linear-gradient(180deg, #fff08a 0%, #ffb347 55%, #ff963f 100%);
+  border-color: #fffbea;
+  animation: shake-ready-glow 1.7s ease-in-out infinite;
+}
+
+.shake-toggle.ready .shake-progress {
+  opacity: 0;
+}
+
+.shake-toggle.ready .shake-label {
+  color: #fffaf0;
+}
+
+.shake-toggle.empty {
+  background: rgba(70, 42, 24, 0.55);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+.shake-toggle.empty .shake-progress {
+  opacity: 0;
+}
+
+.shake-toggle.empty .shake-label {
+  color: rgba(255, 247, 224, 0.68);
+  -webkit-text-stroke-color: rgba(88, 40, 15, 0.55);
+  text-shadow: none;
+}
+
+@keyframes shake-ready-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 4px rgba(255, 255, 255, 0.34),
+      0 0 24px rgba(255, 214, 92, 0.7),
+      0 0 40px rgba(255, 180, 64, 0.28),
+      0 8px 20px rgba(80, 45, 15, 0.18);
+  }
+  50% {
+    box-shadow:
+      0 0 0 5px rgba(255, 255, 255, 0.46),
+      0 0 38px rgba(255, 214, 92, 0.98),
+      0 0 58px rgba(255, 180, 64, 0.44),
+      0 8px 20px rgba(80, 45, 15, 0.18);
+  }
+}
+
 #ingame,
 #end {
   padding: 0;
@@ -581,8 +713,35 @@ body.preview .preview-bg {
   animation: ui-pop-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) 60ms both;
 }
 
+.screen.active .shake-control {
+  animation: ui-pop-in 0.34s cubic-bezier(0.2, 1.4, 0.4, 1) 110ms both;
+}
+
 .screen.active .ingame-progression-section {
   animation: ui-rise-in 0.34s cubic-bezier(0.2, 1.2, 0.4, 1) 110ms both;
+}
+
+#canvas.box-shaking {
+  animation: box-shake 0.28s ease-in-out;
+}
+
+@keyframes box-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  20% {
+    transform: translate(-6px, 2px);
+  }
+  40% {
+    transform: translate(5px, -2px);
+  }
+  60% {
+    transform: translate(-4px, 1px);
+  }
+  80% {
+    transform: translate(3px, -1px);
+  }
 }
 
 .screen.active .ingame-instruction {
@@ -624,8 +783,10 @@ body.preview .preview-bg {
   .screen.active .ingame-hud,
   .screen.active .ingame-stat,
   .screen.active .ingame-next,
+  .screen.active .shake-control,
   .screen.active .ingame-progression-section,
   .screen.active .ingame-instruction,
+  #canvas.box-shaking,
   .screen.active .end-title,
   .screen.active .end-stat,
   .screen.active .end-hint,
@@ -633,7 +794,13 @@ body.preview .preview-bg {
     animation: none;
   }
 
-  .music-toggle {
+  .music-toggle,
+  .shake-toggle,
+  .shake-progress {
     transition: none;
+  }
+
+  .shake-toggle.ready {
+    animation: none;
   }
 }

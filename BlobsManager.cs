@@ -19,6 +19,10 @@ public class BlobsManager
     private const float BlobLinearDamping = 0.1f;
     private const float BlobAngularDamping = 2f;
     private const float OutlinePadding = 2.5f;
+    private const float FloorShakeAmplitudePixels = 25f;
+    private const float FloorShakeExtensionPixels = 24f;
+    private const int FloorShakeSegmentTicks = 5;
+    private const int FloorShakeTotalTicks = FloorShakeSegmentTicks * 4;
 
     public readonly List<Blob> Blobs = new();
     private readonly List<Blob> _toRemove = new();
@@ -26,10 +30,16 @@ public class BlobsManager
 
     private readonly AetherWorld _world;
     private AetherBody? _boundsBody;
+    private AetherBody? _floorBody;
+    private AetherVector2 _floorBasePosition;
+    private int _floorShakeTicksRemaining;
+    private bool _floorShakeNeedsReset;
+    private float _floorShakeVelocity;
     private float _rangeMin;
     private float _rangeMax;
     private float _height;
     private bool _hasBounds;
+    private int _shakeDirection = 1;
 
     public BlobsManager()
     {
@@ -51,6 +61,7 @@ public class BlobsManager
         Blobs.Clear();
         _toRemove.Clear();
         _bodyToBlob.Clear();
+        StopFloorShake();
     }
 
     public (int R1, int R2, int Type)? Update(float rangeMin, float rangeMax, float height)
@@ -60,7 +71,10 @@ public class BlobsManager
         if (Blobs.Count == 0)
             return null;
 
+        UpdateFloorShake();
         _world.Step(DeltaTime);
+        if (_floorShakeNeedsReset && _floorShakeTicksRemaining <= 0)
+            StopFloorShake();
 
         foreach (var blob in Blobs)
             SyncBlob(blob);
@@ -99,6 +113,7 @@ public class BlobsManager
     {
         if (_hasBounds &&
             _boundsBody != null &&
+            _floorBody != null &&
             MathF.Abs(_rangeMin - rangeMin) < 0.001f &&
             MathF.Abs(_rangeMax - rangeMax) < 0.001f &&
             MathF.Abs(_height - height) < 0.001f)
@@ -108,6 +123,8 @@ public class BlobsManager
 
         if (_boundsBody != null)
             _world.Remove(_boundsBody);
+        if (_floorBody != null)
+            _world.Remove(_floorBody);
 
         _rangeMin = rangeMin;
         _rangeMax = rangeMax;
@@ -120,9 +137,21 @@ public class BlobsManager
         var wallBottom = height * 1.5f / PixelsPerMeter;
 
         _boundsBody = _world.CreateBody(AetherVector2.Zero, 0f, AetherBodyType.Static);
-        AddWall(new AetherVector2(minX, bottom), new AetherVector2(maxX, bottom));
         AddWall(new AetherVector2(minX, wallTop), new AetherVector2(minX, wallBottom));
         AddWall(new AetherVector2(maxX, wallTop), new AetherVector2(maxX, wallBottom));
+
+        var extension = FloorShakeExtensionPixels / PixelsPerMeter;
+        _floorBasePosition = new AetherVector2(0f, bottom);
+        _floorBody = _world.CreateBody(_floorBasePosition, 0f, AetherBodyType.Kinematic);
+        var floor = _floorBody.CreateEdge(
+            new AetherVector2(minX - extension, 0f),
+            new AetherVector2(maxX + extension, 0f));
+        floor.Friction = WallFriction;
+        floor.Restitution = WallRestitution;
+
+        _floorShakeTicksRemaining = 0;
+        _floorShakeNeedsReset = false;
+        _floorShakeVelocity = 0f;
         _hasBounds = true;
     }
 
@@ -306,6 +335,60 @@ public class BlobsManager
         }
 
         return false;
+    }
+
+    public bool ShakeBox()
+    {
+        if (Blobs.Count == 0 || _floorBody == null || _floorShakeTicksRemaining > 0)
+            return false;
+
+        _shakeDirection = -_shakeDirection;
+        var segmentTime = FloorShakeSegmentTicks * DeltaTime;
+        _floorShakeVelocity = (FloorShakeAmplitudePixels / PixelsPerMeter) / segmentTime;
+        _floorShakeTicksRemaining = FloorShakeTotalTicks;
+        _floorShakeNeedsReset = true;
+
+        _floorBody.Awake = true;
+        foreach (var blob in Blobs)
+        {
+            if (blob.PhysicsBody != null)
+                blob.PhysicsBody.Awake = true;
+        }
+
+        return true;
+    }
+
+    private void UpdateFloorShake()
+    {
+        if (_floorBody == null || _floorShakeTicksRemaining <= 0)
+            return;
+
+        var elapsed = FloorShakeTotalTicks - _floorShakeTicksRemaining;
+        float direction;
+        if (elapsed < FloorShakeSegmentTicks)
+            direction = -_shakeDirection;
+        else if (elapsed < FloorShakeSegmentTicks * 3)
+            direction = _shakeDirection;
+        else
+            direction = -_shakeDirection;
+
+        _floorBody.LinearVelocity = new AetherVector2(direction * _floorShakeVelocity, 0f);
+        _floorBody.Awake = true;
+        _floorShakeTicksRemaining--;
+    }
+
+    private void StopFloorShake()
+    {
+        _floorShakeTicksRemaining = 0;
+        _floorShakeNeedsReset = false;
+        _floorShakeVelocity = 0f;
+
+        if (_floorBody == null)
+            return;
+
+        _floorBody.LinearVelocity = AetherVector2.Zero;
+        _floorBody.SetTransform(_floorBasePosition, 0f);
+        _floorBody.Awake = true;
     }
 
     public Blob SpawnBlob(Vector2 position, float radius, int type, int renderDataID) =>
